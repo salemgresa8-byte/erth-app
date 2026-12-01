@@ -1,11 +1,11 @@
 {
-    "name": "إرث - ERTH التراث الليبي",
-    "short_name": "ERTH",
+    "name": "ERT - التراث الليبي",
+    "short_name": "ERT",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#100304",
     "theme_color": "#100304",
-    "description": "منصة إرث للتراث الليبي - Libyan heritage platform",
+    "description": "منصة ERT للتراث الليبي - Libyan heritage platform",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

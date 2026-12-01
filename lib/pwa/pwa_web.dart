@@ -16,6 +16,8 @@ external void _preloadVoices();
 external bool _isSpeaking();
 @JS('erthInstall')
 external JSPromise<JSString> _install();
+@JS('ertShare')
+external JSPromise<JSString> _share(String text);
 
 bool _safe(bool Function() f) {
   try {
@@ -57,4 +59,13 @@ void ttsPreload() {
   try {
     _preloadVoices();
   } catch (_) {}
+}
+
+/// Opens the native share sheet. Returns "shared", "aborted" or "unavailable".
+Future<String> pwaShare(String text) async {
+  try {
+    return (await _share(text).toDart).toDart;
+  } catch (_) {
+    return 'unavailable';
+  }
 }

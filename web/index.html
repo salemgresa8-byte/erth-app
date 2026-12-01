@@ -19,18 +19,18 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="إرث - ERTH | منصة التراث الليبي">
+  <meta name="description" content="ERT | منصة التراث الليبي">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="ERTH">
+  <meta name="apple-mobile-web-app-title" content="ERT">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=6">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png?v=6"/>
 
-  <title>إرث | ERTH</title>
+  <title>ERT</title>
   <meta name="theme-color" content="#100304">
   <!-- Primary Arabic font: fetched in parallel with the engine so Flutter
        finds it in the HTTP cache when main() preloads fonts. -->
@@ -183,12 +183,18 @@
           window.__erthAudioCache[key] = url;
           play(url, tok);
         }).catch(function (e) {
-          if (!(e && e.name === "AbortError")) console.warn("[ERTH] voice failed:", e);
+          if (!(e && e.name === "AbortError")) console.warn("[ERT] voice failed:", e);
           stopped(tok);
         });
         return true;
       };
     })();
+    // Native share sheet; resolves "shared", "aborted" or "unavailable".
+    window.ertShare = async function (text) {
+      if (!navigator.share) return "unavailable";
+      try { await navigator.share({ title: "ERT", text: text }); return "shared"; }
+      catch (e) { return (e && e.name === "AbortError") ? "aborted" : "unavailable"; }
+    };
     window.erthInstall = async function () {
       if (!window.deferredPrompt) return "unavailable";
       window.deferredPrompt.prompt();
@@ -226,7 +232,7 @@
         <path d="M37 92V48A13 13 0 0 1 63 48V92"/>
       </g>
     </svg>
-    <div class="name">إرث · ERTH</div>
+    <div class="name">ERT</div>
     <div class="bar"><i></i></div>
     <div class="msg">جارٍ تحميل منصة التراث الليبي…</div>
   </div>

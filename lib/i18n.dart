@@ -39,7 +39,7 @@ String langNative(String code) =>
 const _rows = <String, List<String>>{
   // ── brand ──
   'Libyan Heritage Platform': ['Piattaforma del Patrimonio Libico', 'Plateforme du Patrimoine Libyen', 'Libya Miras Platformu', '利比亚遗产平台', 'Платформа ливийского наследия', 'リビア遺産プラットフォーム'],
-  'ERTH - Libyan Heritage Platform': ['ERTH - Piattaforma del Patrimonio Libico', 'ERTH - Plateforme du Patrimoine Libyen', 'ERTH - Libya Miras Platformu', 'ERTH - 利比亚遗产平台', 'ERTH - Платформа ливийского наследия', 'ERTH - リビア遺産プラットフォーム'],
+  'ERT - Libyan Heritage Platform': ['ERT - Piattaforma del Patrimonio Libico', 'ERT - Plateforme du Patrimoine Libyen', 'ERT - Libya Miras Platformu', 'ERT - 利比亚遗产平台', 'ERT - Платформа ливийского наследия', 'ERT - リビア遺産プラットフォーム'],
   'Languages': ['Lingue', 'Langues', 'Diller', '语言', 'Языки', '言語'],
   'Language': ['Lingua', 'Langue', 'Dil', '语言', 'Язык', '言語'],
   'Choose your language': ['Scegli la tua lingua', 'Choisissez votre langue', 'Dilinizi seçin', '选择您的语言', 'Выберите язык', '言語を選択してください'],
@@ -148,7 +148,7 @@ const _rows = <String, List<String>>{
   'Notifications': ['Notifiche', 'Notifications', 'Bildirimler', '通知', 'Уведомления', '通知'],
   'Light mode (glossy beige)': ['Modalità chiara (beige lucido)', 'Mode clair (beige brillant)', 'Açık mod (parlak bej)', '浅色模式（亮米色）', 'Светлая тема (глянцевый беж)', 'ライトモード（光沢ベージュ）'],
   'Install app': ['Installa l\'app', 'Installer l\'app', 'Uygulamayı yükle', '安装应用', 'Установить приложение', 'アプリをインストール'],
-  'Install ERTH on your home screen for faster access without a browser.': ['Installa ERTH nella schermata Home per un accesso più rapido senza browser.', 'Installez ERTH sur votre écran d\'accueil pour un accès plus rapide sans navigateur.', 'Tarayıcısız, daha hızlı erişim için ERTH\'i ana ekranınıza yükleyin.', '将 ERTH 安装到主屏幕，无需浏览器即可快速访问。', 'Установите ERTH на главный экран для быстрого доступа без браузера.', 'ERTHをホーム画面に追加すると、ブラウザなしですばやく開けます。'],
+  'Install ERT on your home screen for faster access without a browser.': ['Installa ERT nella schermata Home per un accesso più rapido senza browser.', 'Installez ERT sur votre écran d\'accueil pour un accès plus rapide sans navigateur.', 'Tarayıcısız, daha hızlı erişim için ERT\'i ana ekranınıza yükleyin.', '将 ERT 安装到主屏幕，无需浏览器即可快速访问。', 'Установите ERT на главный экран для быстрого доступа без браузера.', 'ERTをホーム画面に追加すると、ブラウザなしですばやく開けます。'],
   'Security': ['Sicurezza', 'Sécurité', 'Güvenlik', '安全', 'Безопасность', 'セキュリティ'],
   'Privacy & data': ['Privacy e dati', 'Confidentialité et données', 'Gizlilik ve veriler', '隐私与数据', 'Конфиденциальность и данные', 'プライバシーとデータ'],
   'Privacy Policy & Terms of Use': ['Informativa privacy e Termini d\'uso', 'Politique de confidentialité et conditions d\'utilisation', 'Gizlilik Politikası ve Kullanım Koşulları', '隐私政策与使用条款', 'Политика конфиденциальности и условия', 'プライバシーポリシーと利用規約'],
@@ -161,9 +161,9 @@ const _rows = <String, List<String>>{
   'Type your question...': ['Scrivi la tua domanda...', 'Posez votre question...', 'Sorunuzu yazın...', '输入您的问题...', 'Введите вопрос...', '質問を入力...'],
   // ── install ──
   'Installing the app...': ['Installazione dell\'app...', 'Installation de l\'app...', 'Uygulama yükleniyor...', '正在安装应用...', 'Установка приложения...', 'アプリをインストール中...'],
-  'How to install ERTH': ['Come installare ERTH', 'Comment installer ERTH', 'ERTH nasıl yüklenir', '如何安装 ERTH', 'Как установить ERTH', 'ERTHのインストール方法'],
+  'How to install ERT': ['Come installare ERT', 'Comment installer ERT', 'ERT nasıl yüklenir', '如何安装 ERT', 'Как установить ERT', 'ERTのインストール方法'],
   'Got it': ['Ho capito', 'Compris', 'Anladım', '知道了', 'Понятно', '了解'],
-  'Install ERTH App': ['Installa l\'app ERTH', 'Installer l\'app ERTH', 'ERTH uygulamasını yükle', '安装 ERTH 应用', 'Установить ERTH', 'ERTHアプリをインストール'],
+  'Install ERT App': ['Installa l\'app ERT', 'Installer l\'app ERT', 'ERT uygulamasını yükle', '安装 ERT 应用', 'Установить ERT', 'ERTアプリをインストール'],
   'Download & install now': ['Scarica e installa ora', 'Télécharger et installer', 'Şimdi indir ve yükle', '立即下载安装', 'Скачать и установить', '今すぐインストール'],
   'Continue on the web for now': ['Continua sul web per ora', 'Continuer sur le web pour l\'instant', 'Şimdilik web\'de devam et', '暂时继续使用网页版', 'Пока продолжить в браузере', '今はWebで続ける'],
   // ── legal ──

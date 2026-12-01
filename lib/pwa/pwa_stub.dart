@@ -10,3 +10,4 @@ bool ttsSpeak(String text, {required String lang, required String persona}) =>
     false;
 void ttsStop() {}
 void ttsPreload() {}
+Future<String> pwaShare(String text) async => 'unavailable';

@@ -114,7 +114,7 @@ class _LegalBody extends StatelessWidget {
 const _privacyAr = <(String, String)>[
   (
     'من نحن',
-    'تطبيق «إرث» منصة تعليمية للتعريف بالتراث الليبي ودعم توثيق أعمال الترميم. توضح هذه السياسة البيانات التي نجمعها وكيف نستخدمها ونحميها.'
+    'تطبيق «ERT» منصة تعليمية للتعريف بالتراث الليبي ودعم توثيق أعمال الترميم. توضح هذه السياسة البيانات التي نجمعها وكيف نستخدمها ونحميها.'
   ),
   (
     'البيانات التي نجمعها',
@@ -149,14 +149,14 @@ const _privacyAr = <(String, String)>[
   ),
   (
     'التواصل',
-    'لأي استفسار حول الخصوصية أو لطلب حذف بياناتك، تواصل مع فريق «إرث» عبر البريد: privacy@erth.ly'
+    'لأي استفسار حول الخصوصية أو لطلب حذف بياناتك، تواصل مع فريق «ERT» عبر البريد: privacy@ert.ly'
   ),
 ];
 
 const _privacyEn = <(String, String)>[
   (
     'Who we are',
-    'ERTH is an educational platform that showcases Libyan heritage and supports documentation of conservation work. This policy explains what data we collect and how we use and protect it.'
+    'ERT is an educational platform that showcases Libyan heritage and supports documentation of conservation work. This policy explains what data we collect and how we use and protect it.'
   ),
   (
     'Data we collect',
@@ -191,14 +191,14 @@ const _privacyEn = <(String, String)>[
   ),
   (
     'Contact',
-    'For privacy questions or data-deletion requests, contact the ERTH team at privacy@erth.ly'
+    'For privacy questions or data-deletion requests, contact the ERT team at privacy@ert.ly'
   ),
 ];
 
 const _termsAr = <(String, String)>[
   (
     'قبول الشروط',
-    'باستخدامك تطبيق «إرث» فإنك توافق على هذه الشروط. إذا لم توافق عليها فيُرجى عدم استخدام التطبيق.'
+    'باستخدامك تطبيق «ERT» فإنك توافق على هذه الشروط. إذا لم توافق عليها فيُرجى عدم استخدام التطبيق.'
   ),
   (
     'الحسابات',
@@ -230,7 +230,7 @@ const _termsAr = <(String, String)>[
 const _termsEn = <(String, String)>[
   (
     'Acceptance',
-    'By using ERTH you agree to these terms. If you do not agree, please do not use the app.'
+    'By using ERT you agree to these terms. If you do not agree, please do not use the app.'
   ),
   (
     'Accounts',

@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'data/daily_heritage.dart';
 import 'pwa/pwa.dart';
 
 part 'admin.dart';
@@ -20,9 +21,11 @@ part 'i18n.dart';
 part 'heritage_photos.dart';
 part 'heritage_stories.dart';
 part 'legal.dart';
+part 'spotlight.dart';
+part 'forum.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ERTH (إرث) — Libyan heritage platform. Single file, no router.
+// ERT — Libyan heritage platform. Single file, no router.
 // Every network call is wrapped: the UI always works with local data.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -99,7 +102,7 @@ Future<void> _initBackend() async {
 
 // ─────────────────────────────── Palette ────────────────────────────────────
 
-// Premium dark-heritage tokens (from the "ERTH — Premium UI Redesign" spec).
+// Premium dark-heritage tokens (from the "ERT — Premium UI Redesign" spec).
 const kWine = Color(0xFF1E0709);
 const kObsidian = Color(0xFF100304);
 const kMaroon = Color(0xFF240B0E);
@@ -638,8 +641,8 @@ class ArchEmblem extends StatelessWidget {
       child: CustomPaint(painter: _ArchEmblemPainter()));
 }
 
-/// Unified brand: gold arch emblem + red calligraphic "إرث" + gold "ERTH"
-/// (+ optional tagline). [horizontal] is the compact AppBar layout.
+/// Unified brand: gold arch emblem + gold "ERT" wordmark (+ optional tagline).
+/// [horizontal] is the compact AppBar layout.
 class ErthLogo extends StatelessWidget {
   final double size;
   final bool horizontal;
@@ -656,27 +659,23 @@ class ErthLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ertH = Text('ERTH',
+    final mark = Text('ERT',
         textDirection: TextDirection.ltr,
         style: GoogleFonts.cinzel(
-            fontSize: size * (horizontal ? 0.24 : 0.2),
-            fontWeight: FontWeight.w600,
-            letterSpacing: size * (horizontal ? 0.14 : 0.12),
+            fontSize: size * (horizontal ? 0.58 : 0.5),
+            fontWeight: FontWeight.w700,
+            letterSpacing: size * 0.1,
             color: inkGold));
     final Widget content = horizontal
         ? Row(mainAxisSize: MainAxisSize.min, children: [
             ArchEmblem(size: size * 0.95),
             SizedBox(width: size * 0.25),
-            Column(mainAxisSize: MainAxisSize.min, children: [
-              Calligraphy('إرث', size: size * 0.78),
-              ertH,
-            ]),
+            mark,
           ])
         : Column(mainAxisSize: MainAxisSize.min, children: [
             ArchEmblem(size: size),
-            SizedBox(height: size * 0.12),
-            Calligraphy('إرث', size: size * 0.8),
-            ertH,
+            SizedBox(height: size * 0.15),
+            mark,
             if (tagline) ...[
               SizedBox(height: size * 0.12),
               Text(tr('منصة التراث الليبي', 'Libyan Heritage Platform'),
@@ -686,7 +685,7 @@ class ErthLogo extends StatelessWidget {
     if (onTap == null) return content;
     return Semantics(
       button: true,
-      label: 'ERTH - الرئيسية',
+      label: 'ERT - الرئيسية',
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
@@ -2276,7 +2275,7 @@ class _ErthAppState extends State<ErthApp> {
         gLang = state.lang;
         return MaterialApp(
         navigatorKey: _navKey,
-        title: 'إرث | ERTH',
+        title: 'ERT',
         debugShowCheckedModeBanner: false,
         scrollBehavior: const _ErthScrollBehavior(),
         theme: buildTheme(),
@@ -2803,12 +2802,14 @@ class AppShell extends StatelessWidget {
             SitesTab(state: s),
             ScannerTab(state: s),
             LogsTab(state: s),
+            ForumTab(state: s),
             AccountTab(state: s),
           ]
         : <Widget>[
             HomeTab(state: s),
             SitesTab(state: s),
             ChatSheet(state: s),
+            ForumTab(state: s),
             AccountTab(state: s),
           ];
     final tabIndex = s.tab.clamp(0, pages.length - 1);
@@ -2889,6 +2890,10 @@ class AppShell extends StatelessWidget {
                     selectedIcon: const Icon(Icons.science_outlined),
                     label: s.t('سجل الترميم', 'Logs')),
                 NavigationDestination(
+                    icon: forumNavIcon(s),
+                    selectedIcon: forumNavIcon(s),
+                    label: s.t('المنتدى', 'Forum')),
+                NavigationDestination(
                     icon: const Icon(Icons.person_outline),
                     selectedIcon: const Icon(Icons.person_outline),
                     label: s.t('الحساب', 'Account')),
@@ -2906,6 +2911,10 @@ class AppShell extends StatelessWidget {
                     icon: const Icon(Icons.auto_awesome_outlined),
                     selectedIcon: const Icon(Icons.auto_awesome_outlined),
                     label: s.t('المرشد الذكي', 'AI guide')),
+                NavigationDestination(
+                    icon: forumNavIcon(s),
+                    selectedIcon: forumNavIcon(s),
+                    label: s.t('المنتدى', 'Forum')),
                 NavigationDestination(
                     icon: const Icon(Icons.person_outline),
                     selectedIcon: const Icon(Icons.person_outline),
@@ -3828,6 +3837,7 @@ class HomeTab extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 18),
+        DailySpotlightCard(state: s),
         if (s.maintenanceNotice)
           _NoticeBanner(
               icon: Icons.construction,
@@ -5147,8 +5157,8 @@ class _AccountTabState extends State<AccountTab> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                  s.t('ثبّت إرث على شاشتك الرئيسية لوصول أسرع بدون متصفح.',
-                      'Install ERTH on your home screen for faster access without a browser.'),
+                  s.t('ثبّت ERT على شاشتك الرئيسية لوصول أسرع بدون متصفح.',
+                      'Install ERT on your home screen for faster access without a browser.'),
                   style: TextStyle(color: p.text2, height: 1.5)),
             ),
             const SizedBox(width: 10),
@@ -5406,8 +5416,8 @@ class _ChatSheetState extends State<ChatSheet> {
               headers: {
                 'Authorization': 'Bearer $openRouterApiKey',
                 'Content-Type': 'application/json',
-                'HTTP-Referer': 'https://erth-app.surge.sh',
-                'X-Title': 'ERTH Libyan Heritage',
+                'HTTP-Referer': 'https://ert.ly',
+                'X-Title': 'ERT Libyan Heritage',
               },
               body: jsonEncode({'model': model, 'messages': body, 'max_tokens': 700}),
             )
@@ -5833,12 +5843,12 @@ void _showInstallGuide(BuildContext context, AppState s, {bool installed = false
       ? [
           (Icons.ios_share, s.t('اضغط زر المشاركة في أسفل Safari', 'Tap the Share button in Safari')),
           (Icons.add_box_outlined, s.t('اختر «إضافة إلى الشاشة الرئيسية»', 'Choose “Add to Home Screen”')),
-          (Icons.check_circle_outline, s.t('اضغط «إضافة» وسيظهر إرث بين تطبيقاتك', 'Tap “Add” and ERTH appears with your apps')),
+          (Icons.check_circle_outline, s.t('اضغط «إضافة» وسيظهر ERT بين تطبيقاتك', 'Tap “Add” and ERT appears with your apps')),
         ]
       : [
           (Icons.more_vert, s.t('افتح قائمة المتصفح (⋮)', 'Open the browser menu (⋮)')),
           (Icons.install_desktop, s.t('اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»', 'Choose “Install app” or “Add to Home screen”')),
-          (Icons.check_circle_outline, s.t('أكّد التثبيت وافتح إرث من شاشتك الرئيسية', 'Confirm, then open ERTH from your home screen')),
+          (Icons.check_circle_outline, s.t('أكّد التثبيت وافتح ERT من شاشتك الرئيسية', 'Confirm, then open ERT from your home screen')),
         ];
   showDialog<void>(
     context: context,
@@ -5848,12 +5858,12 @@ void _showInstallGuide(BuildContext context, AppState s, {bool installed = false
         backgroundColor: p.card,
         title: Text(installed
             ? s.t('التطبيق مثبّت بالفعل', 'App already installed')
-            : s.t('طريقة تثبيت إرث', 'How to install ERTH')),
+            : s.t('طريقة تثبيت ERT', 'How to install ERT')),
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (installed)
-              Text(s.t('أنت تستخدم إرث كتطبيق مثبّت على جهازك.',
-                  'You are already running ERTH as an installed app.'))
+              Text(s.t('أنت تستخدم ERT كتطبيق مثبّت على جهازك.',
+                  'You are already running ERT as an installed app.'))
             else
               for (var i = 0; i < steps.length; i++)
                 Padding(
@@ -5901,7 +5911,7 @@ void showInstallSheet(BuildContext context, AppState s) {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               const ErthLogo(size: 64),
               const SizedBox(height: 16),
-              Text(s.t('حمّل تطبيق إرث (ERTH) على جهازك', 'Install ERTH App'),
+              Text(s.t('حمّل تطبيق ERT على جهازك', 'Install ERT App'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                       color: beige, fontSize: 22, fontWeight: FontWeight.w800)),
