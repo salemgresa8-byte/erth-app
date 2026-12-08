@@ -26,6 +26,7 @@ part 'spotlight.dart';
 part 'forum.dart';
 part 'wisdom.dart';
 part 'heritage_catalog.dart';
+part 'theme/typography.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ERT — Libyan heritage platform. Single file, no router.
@@ -71,24 +72,10 @@ Future<void> main() async {
   unawaited(_initBackend());
 }
 
-/// Requests every font the first screens use, then waits for them (bounded).
+/// App fonts are bundled; only the logo's network font needs warming (bounded).
 Future<void> _preloadFonts() async {
   try {
-    for (final w in const [
-      FontWeight.w400,
-      FontWeight.w500,
-      FontWeight.w600,
-      FontWeight.w700,
-      FontWeight.w800,
-    ]) {
-      GoogleFonts.tajawal(fontWeight: w);
-    }
-    GoogleFonts.arefRuqaa(fontWeight: FontWeight.w700);
-    GoogleFonts.amiri();
-    GoogleFonts.amiri(fontWeight: FontWeight.w700);
-    GoogleFonts.cinzel(fontWeight: FontWeight.w600);
-    await GoogleFonts.pendingFonts()
-        .timeout(const Duration(milliseconds: 1500));
+    await preloadLogoFonts().timeout(const Duration(milliseconds: 1500));
   } catch (e) {
     debugPrint('[ERTH] font preload incomplete: $e');
   }
@@ -188,20 +175,12 @@ class HeritageBackdrop extends StatelessWidget {
   }
 }
 
-TextStyle titleStyle([double size = 22]) => GoogleFonts.tajawal(
-    fontSize: size, fontWeight: FontWeight.w700, color: inkTitle);
-TextStyle subStyle([double size = 15]) => GoogleFonts.tajawal(
-    fontSize: size, fontWeight: FontWeight.w500, color: inkBody);
-TextStyle captionStyle([double size = 12.5]) => GoogleFonts.tajawal(
-    fontSize: size, fontWeight: FontWeight.w400, color: inkMuted);
-TextStyle monoStyle([double size = 11.5]) => GoogleFonts.jetBrainsMono(
-    fontSize: size, color: gLight ? const Color(0xFF8B6A12) : kMono);
-
 ThemeData buildTheme() {
   final light = gLight;
   final p = light ? Pal.light : Pal.dark;
   final brightness = light ? Brightness.light : Brightness.dark;
-  final base = ThemeData(brightness: brightness, useMaterial3: true);
+  final base = ThemeData(
+      brightness: brightness, useMaterial3: true, fontFamily: kFontFamily);
   OutlineInputBorder ib(Color c, [double w = 1]) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
       borderSide: BorderSide(color: c, width: w));
@@ -222,8 +201,8 @@ ThemeData buildTheme() {
     scaffoldBackgroundColor: Colors.transparent,
     canvasColor: surfaceColor,
     dividerColor: p.line,
-    textTheme: GoogleFonts.tajawalTextTheme(base.textTheme)
-        .apply(bodyColor: inkBody, displayColor: inkTitle),
+    textTheme: base.textTheme.apply(
+        fontFamily: kFontFamily, bodyColor: inkBody, displayColor: inkTitle),
     iconTheme: IconThemeData(color: inkBody),
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
@@ -244,7 +223,7 @@ ThemeData buildTheme() {
               ? (light ? kRed : kGoldLight)
               : inkMuted,
           size: 24)),
-      labelTextStyle: WidgetStateProperty.resolveWith((st) => GoogleFonts.tajawal(
+      labelTextStyle: WidgetStateProperty.resolveWith((st) => appFont(
           fontSize: 12,
           fontWeight:
               st.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w400,
@@ -256,7 +235,7 @@ ThemeData buildTheme() {
     chipTheme: base.chipTheme.copyWith(
       backgroundColor: light ? const Color(0xFFFFFBF4) : kMaroon,
       side: BorderSide(color: p.line),
-      labelStyle: subStyle(13),
+      labelStyle: bodyStyle(13),
       shape: const StadiumBorder(),
     ),
     bottomSheetTheme: BottomSheetThemeData(
@@ -282,7 +261,7 @@ ThemeData buildTheme() {
         backgroundColor: kRed,
         foregroundColor: light ? Colors.white : kBeige,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: GoogleFonts.tajawal(fontWeight: FontWeight.w700),
+        textStyle: appFont(fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -290,7 +269,7 @@ ThemeData buildTheme() {
         foregroundColor: light ? const Color(0xFF59130D) : kBeige,
         side: BorderSide(color: light ? const Color(0x99C59B27) : p.line),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: GoogleFonts.tajawal(fontWeight: FontWeight.w600),
+        textStyle: appFont(fontWeight: FontWeight.w600),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -369,7 +348,7 @@ class GoldButton extends StatelessWidget {
                       const SizedBox(width: 8),
                     ],
                     Text(label,
-                        style: GoogleFonts.tajawal(
+                        style: appFont(
                             fontSize: 16, fontWeight: FontWeight.w700, color: fg)),
                   ]),
             ),
@@ -419,7 +398,7 @@ class GlassButton extends StatelessWidget {
                   const SizedBox(width: 8),
                 ],
                 Text(label,
-                    style: GoogleFonts.tajawal(
+                    style: appFont(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: inkGold)),
@@ -486,7 +465,7 @@ class Pill extends StatelessWidget {
           child: Text(text,
               style: mono
                   ? monoStyle(12).copyWith(color: textColor)
-                  : GoogleFonts.tajawal(
+                  : appFont(
                       fontSize: 12, fontWeight: FontWeight.w600, color: textColor)),
         ),
       ]),
@@ -494,7 +473,7 @@ class Pill extends StatelessWidget {
   }
 }
 
-/// Statistic number in Cinzel with a pale-gold gradient fill.
+/// Statistic number in the app font with a pale-gold gradient fill.
 class GoldNumber extends StatelessWidget {
   final String value;
   final double size;
@@ -510,7 +489,7 @@ class GoldNumber extends StatelessWidget {
         colors: gLight ? const [kRed, kGold] : const [kGoldPale, kGoldLight],
       ).createShader(r),
       child: Text(value,
-          style: GoogleFonts.cinzel(
+          style: appFont(
               fontSize: size, fontWeight: FontWeight.w700, height: 1.1)),
     );
   }
@@ -524,8 +503,7 @@ class Calligraphy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = GoogleFonts.arefRuqaa(
-        fontSize: size, fontWeight: FontWeight.w700, height: 1.15);
+    final style = displayStyle(size).copyWith(height: 1.15);
     return Stack(children: [
       // Warm glow underneath.
       Text(text,
@@ -664,11 +642,8 @@ class ErthLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final mark = Text('ERT',
         textDirection: TextDirection.ltr,
-        style: GoogleFonts.cinzel(
-            fontSize: size * (horizontal ? 0.58 : 0.5),
-            fontWeight: FontWeight.w700,
-            letterSpacing: size * 0.1,
-            color: inkGold));
+        style: logoLatinStyle(size * (horizontal ? 0.58 : 0.5))
+            .copyWith(letterSpacing: size * 0.1, color: inkGold));
     final Widget content = horizontal
         ? Row(mainAxisSize: MainAxisSize.min, children: [
             ArchEmblem(size: size * 0.95),
@@ -2436,7 +2411,7 @@ class ThemeToggle extends StatelessWidget {
               if (wide) ...[
                 const SizedBox(width: 6),
                 Text(label,
-                    style: GoogleFonts.tajawal(
+                    style: appFont(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: toLight ? const Color(0xFF2B0805) : kGoldLight)),
@@ -2760,7 +2735,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                           signup
                                               ? s.t('إنشاء حساب', 'Create account')
                                               : s.t('دخول', 'Login'),
-                                          style: GoogleFonts.tajawal(
+                                          style: appFont(
                                               color: kWine,
                                               fontWeight: FontWeight.w800,
                                               fontSize: 16)),
@@ -2997,7 +2972,7 @@ class _GuidePill extends StatelessWidget {
           const Icon(Icons.auto_awesome, size: 19, color: kGoldLight),
           const SizedBox(width: 10),
           Text(label,
-              style: GoogleFonts.tajawal(
+              style: appFont(
                   fontSize: 15, fontWeight: FontWeight.w700, color: kBeige)),
         ]),
       ),
@@ -3026,7 +3001,7 @@ class _NoticeBanner extends StatelessWidget {
         child: Row(children: [
           Icon(icon, color: color, size: 20),
           const SizedBox(width: 10),
-          Expanded(child: Text(text, style: subStyle(13.5))),
+          Expanded(child: Text(text, style: bodyStyle(13.5))),
         ]),
       );
 }
@@ -3048,7 +3023,7 @@ class ReviewChip extends StatelessWidget {
           Icon(status.icon, size: 14, color: status.color),
           const SizedBox(width: 5),
           Text(status.label(ar),
-              style: GoogleFonts.tajawal(
+              style: appFont(
                   fontSize: 12, fontWeight: FontWeight.w700, color: status.color)),
         ]),
       );
@@ -3874,7 +3849,7 @@ class HomeTab extends StatelessWidget {
                         ? s.t('لوحة متابعة أعمال الترميم والعتاد',
                             'Restoration and equipment dashboard')
                         : s.t(s.bannerAr, s.bannerEn),
-                    style: subStyle(14)),
+                    style: bodyStyle(14)),
               ]),
             ),
             const SizedBox(width: 12),
@@ -4473,7 +4448,7 @@ class _ScannerTabState extends State<ScannerTab>
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Text(label,
-                  style: GoogleFonts.tajawal(
+                  style: appFont(
                       fontSize: 15,
                       fontWeight: mode == v ? FontWeight.w700 : FontWeight.w500,
                       color: mode == v ? inkBody : inkMuted)),
@@ -4494,7 +4469,7 @@ class _ScannerTabState extends State<ScannerTab>
               borderRadius: BorderRadius.circular(30),
               border: Border.all(color: kGold.withValues(alpha: 0.35)),
             ),
-            child: Text(s.t('4 من 6', '4 of 6'), style: subStyle(14)),
+            child: Text(s.t('4 من 6', '4 of 6'), style: bodyStyle(14)),
           ),
         ]),
         const SizedBox(height: 6),
@@ -4569,7 +4544,7 @@ class _ScannerTabState extends State<ScannerTab>
                   alignment: Alignment.bottomCenter,
                   padding: const EdgeInsets.all(14),
                   child: Text(s.t('جارٍ المسح...', 'Scanning...'),
-                      style: subStyle(14)),
+                      style: bodyStyle(14)),
                 ),
             ]),
           ),
@@ -4761,7 +4736,7 @@ class LogsTab extends StatelessWidget {
               textDirection: TextDirection.ltr, style: captionStyle(13)),
         ]),
         const SizedBox(height: 10),
-        Text(action, style: subStyle(15).copyWith(height: 1.7)),
+        Text(action, style: bodyStyle(15).copyWith(height: 1.7)),
         const SizedBox(height: 14),
         Wrap(spacing: 8, runSpacing: 10, children: [
           if (l.materials.trim().isNotEmpty) Pill.formula(l.materials),
@@ -5080,7 +5055,7 @@ class _AccountTabState extends State<AccountTab> {
               validator: validator,
               minLines: lines,
               maxLines: lines == 1 ? 1 : lines + 2,
-              style: subStyle(16).copyWith(color: inkTitle),
+              style: bodyStyle(16).copyWith(color: inkTitle),
               decoration: InputDecoration(hintText: label),
             ),
           ]),
@@ -5607,7 +5582,7 @@ class _ChatSheetState extends State<ChatSheet> {
                         size: 18, color: voiceOn ? inkGold : inkMuted),
                     const SizedBox(width: 6),
                     Text(s.t('نطق صوتي', 'Voice'),
-                        style: GoogleFonts.tajawal(
+                        style: appFont(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: voiceOn ? inkGold : inkMuted)),
@@ -5833,7 +5808,7 @@ class _ListenButton extends StatelessWidget {
               border: Border.all(color: playing ? kGoldLight : kGold.withValues(alpha: 0.6)),
             ),
             child: Text(label,
-                style: GoogleFonts.tajawal(
+                style: appFont(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w800,
                     color: playing ? kBeige : inkGold)),
@@ -5883,7 +5858,7 @@ class _PersonaSwitch extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(g.short(state),
-                      style: GoogleFonts.tajawal(
+                      style: appFont(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
                           color: g.id == value

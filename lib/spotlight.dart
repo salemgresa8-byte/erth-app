@@ -45,7 +45,7 @@ class _SpotlightBadge extends StatelessWidget {
           Icon(icon, size: 14, color: const Color(0xFF2B0805)),
           const SizedBox(width: 4),
           Text(label,
-              style: GoogleFonts.tajawal(
+              style: appFont(
                   fontSize: 12, fontWeight: FontWeight.w800, color: const Color(0xFF2B0805))),
         ]),
       );
@@ -93,9 +93,9 @@ class DailySpotlightCard extends StatelessWidget {
               Text(s.ar ? h.titleAr : s.t(h.titleAr, h.titleEn), style: titleStyle(21)),
               const SizedBox(height: 2),
               Text(s.ar ? h.eraAr : h.eraEn,
-                  style: GoogleFonts.tajawal(fontSize: 13, color: inkGold)),
+                  style: appFont(fontSize: 13, color: inkGold)),
               const SizedBox(height: 8),
-              Text(s.ar ? h.teaserAr : s.t(h.teaserAr, h.teaserEn), style: subStyle(14)),
+              Text(s.ar ? h.teaserAr : s.t(h.teaserAr, h.teaserEn), style: bodyStyle(14)),
               const SizedBox(height: 12),
               Row(children: [
                 TextButton.icon(
@@ -147,10 +147,10 @@ void showSpotlightSheet(BuildContext context, AppState s, DailyHeritage h) {
               const SizedBox(height: 12),
               Text(s.ar ? h.titleAr : s.t(h.titleAr, h.titleEn), style: titleStyle(24)),
               Text(s.ar ? h.eraAr : h.eraEn,
-                  style: GoogleFonts.tajawal(fontSize: 14, color: inkGold)),
+                  style: appFont(fontSize: 14, color: inkGold)),
               const SizedBox(height: 14),
               Text(s.ar ? h.bodyAr : s.t(h.bodyAr, h.bodyEn),
-                  style: subStyle(15).copyWith(height: 1.7)),
+                  style: bodyStyle(15).copyWith(height: 1.7)),
               const SizedBox(height: 22),
               if (h.isLandmark) ...[
                 GlassButton(

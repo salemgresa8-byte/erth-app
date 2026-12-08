@@ -199,7 +199,7 @@ class AdminOverviewTab extends StatelessWidget {
                 child: Row(children: [
                   SizedBox(
                       width: 120,
-                      child: Text(st.label(s.ar), style: subStyle(13.5))),
+                      child: Text(st.label(s.ar), style: bodyStyle(13.5))),
                   Expanded(
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
@@ -951,7 +951,7 @@ class _AdminReportsTabState extends State<AdminReportsTab> {
             '${_fmt(l.createdAt)} • ${l.synced ? s.t('متزامن مع الخادم', 'Synced') : s.t('محلي', 'Local')}',
             style: captionStyle(12)),
         const SizedBox(height: 10),
-        Text(action, style: subStyle(14.5).copyWith(height: 1.7)),
+        Text(action, style: bodyStyle(14.5).copyWith(height: 1.7)),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
           if (l.materials.trim().isNotEmpty) Pill.formula(l.materials),

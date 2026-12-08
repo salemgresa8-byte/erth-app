@@ -63,7 +63,7 @@ void showLegalSheet(BuildContext context, AppState s, {bool terms = false}) {
             labelColor: inkGold,
             unselectedLabelColor: inkMuted,
             labelStyle:
-                GoogleFonts.tajawal(fontWeight: FontWeight.w800, fontSize: 15),
+                appFont(fontWeight: FontWeight.w800, fontSize: 15),
             tabs: [
               Tab(text: s.t('سياسة الخصوصية', 'Privacy Policy')),
               Tab(text: s.t('شروط الاستخدام', 'Terms of Use')),
@@ -102,7 +102,7 @@ class _LegalBody extends StatelessWidget {
               const SizedBox(height: 18),
               Text(h, style: titleStyle(17).copyWith(color: inkGold)),
               const SizedBox(height: 6),
-              Text(body, style: subStyle(14.5).copyWith(height: 1.75)),
+              Text(body, style: bodyStyle(14.5).copyWith(height: 1.75)),
             ],
           ],
         ),

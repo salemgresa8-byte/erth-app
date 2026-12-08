@@ -154,13 +154,13 @@ class _WisdomCardState extends State<WisdomCard> {
                       Icon(Icons.format_quote_rounded, size: 20, color: inkGold),
                       const SizedBox(width: 6),
                       Text('حكمة اليوم',
-                          style: GoogleFonts.tajawal(
+                          style: appFont(
                               fontSize: 15, fontWeight: FontWeight.w800, color: inkGold)),
                     ]),
                     const SizedBox(height: 10),
                     Text(w.ar,
                         textAlign: TextAlign.start,
-                        style: GoogleFonts.tajawal(
+                        style: appFont(
                             fontSize: 14.5, height: 1.75, color: ink)),
                   ]),
                 ),
@@ -191,7 +191,7 @@ class _WisdomCardState extends State<WisdomCard> {
                     child: Text(
                       _stackLines(w.en).join('\n'),
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.oswald(
+                      style: appFont(
                         fontSize: 26,
                         height: 1.05,
                         fontWeight: FontWeight.w700,
@@ -268,7 +268,7 @@ class _WisdomCardState extends State<WisdomCard> {
             onPressed: _copy,
             icon: Icon(Icons.copy_rounded, size: 16, color: inkGold),
             label: Text('نسخ الحكمة',
-                style: GoogleFonts.tajawal(
+                style: appFont(
                     fontSize: 13, fontWeight: FontWeight.w700, color: inkGold)),
           ),
         ]),

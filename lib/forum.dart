@@ -51,7 +51,7 @@ class ForumTab extends StatelessWidget {
                   s.t('قريباً • اشتراك مدفوع عند الإطلاق',
                       'Coming soon • Paid subscription at launch'),
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.tajawal(
+                  style: appFont(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
                       color: const Color(0xFF2B0805))),
@@ -105,7 +105,7 @@ class ForumTab extends StatelessWidget {
               child: Text(
                   s.t('ستكون هذه الميزة متاحة بنظام الاشتراك المدفوع فور افتتاحها رسمياً.',
                       'This feature will be available as a paid subscription once it officially launches.'),
-                  style: subStyle(14)),
+                  style: bodyStyle(14)),
             ),
           ]),
         ),

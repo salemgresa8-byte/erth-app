@@ -954,7 +954,7 @@ class _GuideCard extends StatelessWidget {
                 icon: sev ? Icons.military_tech_outlined : Icons.auto_awesome_outlined),
             const SizedBox(height: 10),
             Text(guide.desc(s),
-                textAlign: TextAlign.center, style: subStyle(14).copyWith(height: 1.6)),
+                textAlign: TextAlign.center, style: bodyStyle(14).copyWith(height: 1.6)),
             const SizedBox(height: 14),
             // "تحدث مع سيفيروس / ميدوسا": opacity-only fade (compositor).
             FadeInOnce(
