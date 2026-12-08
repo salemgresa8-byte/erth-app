@@ -2106,6 +2106,25 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Bottom-nav index of the AI guide tab (the guide's only entry point).
+  int get guideTab => role == UserRole.expert ? 5 : 2;
+
+  /// Question to pre-send when the guide tab opens (e.g. from a site sheet).
+  String? _guideQuestion;
+
+  /// Switches to the guide tab, optionally asking [question] right away.
+  void openGuide([String? question]) {
+    _guideQuestion = question;
+    setTab(guideTab);
+  }
+
+  /// Hands the pending question to the chat exactly once.
+  String? takeGuideQuestion() {
+    final q = _guideQuestion;
+    _guideQuestion = null;
+    return q;
+  }
+
   void setQuery(String v) {
     query = v;
     notifyListeners();
@@ -2819,6 +2838,7 @@ class AppShell extends StatelessWidget {
             ScannerTab(state: s),
             LogsTab(state: s),
             ForumTab(state: s),
+            ChatSheet(state: s),
             AccountTab(state: s),
           ]
         : <Widget>[
@@ -2859,30 +2879,17 @@ class AppShell extends StatelessWidget {
           ),
         ),
       ),
-      floatingActionButton: (!isExpert && tabIndex == 2)
-          ? null
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                if (isExpert && tabIndex == 3) ...[
-                  SizedBox(
-                    width: 250,
-                    child: GoldButton(
-                      height: 50,
-                      label: s.t('إضافة تقرير ترميم فني', 'Add restoration report'),
-                      icon: Icons.add,
-                      onPressed: () => showAddLogSheet(context, s),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                _GuidePill(
-                  label: s.t('المرشد الأثري الذكي', 'AI Heritage Guide'),
-                  onTap: () => showChatSheet(context, s),
-                ),
-              ],
-            ),
+      floatingActionButton: (isExpert && tabIndex == 3)
+          ? SizedBox(
+              width: 250,
+              child: GoldButton(
+                height: 50,
+                label: s.t('إضافة تقرير ترميم فني', 'Add restoration report'),
+                icon: Icons.add,
+                onPressed: () => showAddLogSheet(context, s),
+              ),
+            )
+          : null,
       bottomNavigationBar: GlossyNavFrame(
         child: NavigationBar(
         selectedIndex: tabIndex,
@@ -2909,6 +2916,10 @@ class AppShell extends StatelessWidget {
                     icon: forumNavIcon(s),
                     selectedIcon: forumNavIcon(s),
                     label: s.t('المنتدى', 'Forum')),
+                NavigationDestination(
+                    icon: const Icon(Icons.auto_awesome_outlined),
+                    selectedIcon: const Icon(Icons.auto_awesome_outlined),
+                    label: s.t('المرشد', 'Guide')),
                 NavigationDestination(
                     icon: const Icon(Icons.person_outline),
                     selectedIcon: const Icon(Icons.person_outline),
@@ -2964,43 +2975,8 @@ class GlossyNavFrame extends StatelessWidget {
   }
 }
 
-/// Bottom scroll padding for tabs under the floating guide pill, so the last
-/// card or gold action button can always scroll fully clear of it.
-const double kFabClearance = 150;
-
-class _GuidePill extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-  const _GuidePill({required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return TapScale(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-        decoration: BoxDecoration(
-          gradient: kRedGradient,
-          borderRadius: BorderRadius.circular(40),
-          border: Border.all(color: kGoldLight.withValues(alpha: 0.85), width: 1.3),
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 18,
-                offset: const Offset(0, 8)),
-          ],
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.auto_awesome, size: 19, color: kGoldLight),
-          const SizedBox(width: 10),
-          Text(label,
-              style: appFont(
-                  fontSize: 15, fontWeight: FontWeight.w700, color: kBeige)),
-        ]),
-      ),
-    );
-  }
-}
+/// Bottom scroll padding so the last card clears the bottom edge.
+const double kFabClearance = 40;
 
 // ─────────────────────────── Shared widgets ─────────────────────────────────
 
@@ -3516,13 +3492,9 @@ void showSiteSheet(BuildContext context, AppState state, HeritageSite s,
           FilledButton.icon(
             onPressed: () {
               Navigator.of(sheetCtx).pop();
-              showChatSheet(
-                context,
-                state,
-                initial: ar
+              state.openGuide(ar
                     ? 'حدثني عن ${s.nameAr} وأهم ما يميزها'
-                    : 'Tell me about ${s.nameEn} and what makes it special',
-              );
+                    : 'Tell me about ${s.nameEn} and what makes it special');
             },
             icon: const Icon(Icons.auto_awesome),
             label: Text(ar ? 'اسأل المرشد الذكي عن هذا الموقع' : 'Ask the AI guide about this site'),
@@ -5324,21 +5296,6 @@ class _Msg {
   const _Msg(this.user, this.text, {this.local = false, this.guide, this.greeting = false});
 }
 
-void showChatSheet(BuildContext context, AppState state, {String? initial}) {
-  showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Pal.of(context).bg,
-    showDragHandle: true,
-    shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-    builder: (ctx) => SizedBox(
-      height: MediaQuery.of(ctx).size.height * 0.9,
-      child: ChatSheet(state: state, initial: initial),
-    ),
-  );
-}
-
 class ChatSheet extends StatefulWidget {
   final AppState state;
   final String? initial;
@@ -5356,12 +5313,6 @@ class _ChatSheetState extends State<ChatSheet> {
 
   /// Selected historical guide; null shows the persona selection screen.
   GuideId? guide;
-  bool voiceOn = true;
-  bool speaking = false;
-
-  /// Index in [msgs] of the message being read aloud (for its stop button).
-  int? _speakingIdx;
-  Timer? _speakPoll;
   String? _pendingInitial;
 
   AppState get s => widget.state;
@@ -5370,73 +5321,29 @@ class _ChatSheetState extends State<ChatSheet> {
   @override
   void initState() {
     super.initState();
-    _pendingInitial = widget.initial;
-    ttsPreload(); // picker is showing: warm the welcome voices now
+    _pendingInitial = widget.initial ?? s.takeGuideQuestion();
   }
 
   @override
   void dispose() {
-    _speakPoll?.cancel();
-    ttsStop();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
-  /// Called synchronously from the persona card / switcher tap, so a future
-  /// voice backend can start the greeting inside the user gesture.
   void _pick(GuideId id) {
     if (guide == id) return;
-    _stopSpeaking();
     final g = kGuides[id]!;
     final greeting = g.greeting(s);
     setState(() {
       guide = id;
       msgs.add(_Msg(false, greeting, guide: id, greeting: true));
     });
-    if (voiceOn) _speak(greeting, id, idx: msgs.length - 1);
     _toEnd();
     final q = _pendingInitial;
     _pendingInitial = null;
     if (q != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _send(q));
-    }
-  }
-
-  // ── Voice ──
-  void _speak(String text, GuideId id, {int? idx}) {
-    // ElevenLabs via window.erthSpeak (persona "severus" / "medusa").
-    if (!ttsSpeak(text, lang: s.lang, persona: id.name)) return;
-    setState(() {
-      speaking = true;
-      _speakingIdx = idx;
-    });
-    _speakPoll?.cancel();
-    var grace = 4; // the audio backend may need a moment to start.
-    _speakPoll = Timer.periodic(const Duration(milliseconds: 300), (t) {
-      if (ttsIsSpeaking()) {
-        grace = 0;
-        return;
-      }
-      if (grace-- > 0) return;
-      t.cancel();
-      if (mounted) {
-        setState(() {
-          speaking = false;
-          _speakingIdx = null;
-        });
-      }
-    });
-  }
-
-  void _stopSpeaking() {
-    _speakPoll?.cancel();
-    ttsStop();
-    if (speaking && mounted) {
-      setState(() {
-        speaking = false;
-        _speakingIdx = null;
-      });
     }
   }
 
@@ -5455,7 +5362,6 @@ class _ChatSheetState extends State<ChatSheet> {
     final q = text.trim();
     if (q.isEmpty || sending || guide == null) return;
     _input.clear();
-    _stopSpeaking();
     final asked = guide!;
     setState(() {
       msgs.add(_Msg(true, q));
@@ -5469,7 +5375,6 @@ class _ChatSheetState extends State<ChatSheet> {
       sending = false;
     });
     _toEnd();
-    if (voiceOn) _speak(reply.text, asked, idx: msgs.length - 1);
   }
 
   Future<_Msg> _ask(String q, GuideId id) async {
@@ -5569,50 +5474,17 @@ class _ChatSheetState extends State<ChatSheet> {
     }
     final p = Pal.of(context);
     final g = profile;
-    final active = sending || speaking;
+    final active = sending;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Column(children: [
-        // Header: 1-tap persona switcher + voice toggle.
+        // Header: 1-tap persona switcher.
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 4, 10, 0),
-          child: Row(children: [
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: _PersonaSwitch(state: s, value: guide!, onChanged: _pick),
-              ),
-            ),
-            const SizedBox(width: 6),
-            Tooltip(
-              message: s.t('نطق صوتي', 'Voice'),
-              child: TapScale(
-                onTap: () {
-                  setState(() => voiceOn = !voiceOn);
-                  if (!voiceOn) _stopSpeaking();
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    color: voiceOn ? kGold.withValues(alpha: 0.18) : Colors.transparent,
-                    border: Border.all(
-                        color: voiceOn ? kGoldLight : kGold.withValues(alpha: 0.4)),
-                  ),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(voiceOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                        size: 18, color: voiceOn ? inkGold : inkMuted),
-                    const SizedBox(width: 6),
-                    Text(s.t('نطق صوتي', 'Voice'),
-                        style: appFont(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: voiceOn ? inkGold : inkMuted)),
-                  ]),
-                ),
-              ),
-            ),
-          ]),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _PersonaSwitch(state: s, value: guide!, onChanged: _pick),
+          ),
         ),
         // Animated talking bust stage.
         Container(
@@ -5656,26 +5528,11 @@ class _ChatSheetState extends State<ChatSheet> {
                           key: const ValueKey('on'),
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(speaking ? Icons.graphic_eq : Icons.more_horiz,
-                                size: 16, color: inkGold),
+                            Icon(Icons.more_horiz, size: 16, color: inkGold),
                             const SizedBox(width: 6),
-                            Text(speaking ? g.speaking(s) : g.thinking(s),
+                            Text(g.thinking(s),
                                 style: captionStyle(12.5).copyWith(
                                     color: inkGold, fontWeight: FontWeight.w700)),
-                            if (speaking) ...[
-                              const SizedBox(width: 4),
-                              InkWell(
-                                onTap: _stopSpeaking,
-                                borderRadius: BorderRadius.circular(20),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(4),
-                                  child: Icon(Icons.stop_circle_outlined,
-                                      size: 20,
-                                      color: inkGold,
-                                      semanticLabel: s.t('إيقاف', 'Stop')),
-                                ),
-                              ),
-                            ],
                           ])
                       : Text(
                           s.t('محاكاة بالذكاء الاصطناعي مستوحاة من التاريخ — تحقّق من المعلومات المهمة.',
@@ -5744,19 +5601,6 @@ class _ChatSheetState extends State<ChatSheet> {
                           child: Text(s.t('رد محلي (غير متصل)', 'Local reply (offline)'),
                               style: TextStyle(fontSize: 11, color: p.text2)),
                         ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8, bottom: 8),
-                        child: _ListenButton(
-                          playing: speaking && _speakingIdx == i,
-                          label: speaking && _speakingIdx == i
-                              ? s.t('⏹ إيقاف الصوت', '⏹ Stop audio')
-                              : s.t('🔊 استمع للرد', '🔊 Listen'),
-                          // Speaks synchronously inside this tap.
-                          onTap: () => speaking && _speakingIdx == i
-                              ? _stopSpeaking()
-                              : _speak(m.text, mg ?? guide!, idx: i),
-                        ),
-                      ),
                     ],
                   ]),
                 ),
@@ -5798,45 +5642,6 @@ class _ChatSheetState extends State<ChatSheet> {
           ]),
         ),
       ]),
-    );
-  }
-}
-
-/// Large, clear per-message play / stop button.
-class _ListenButton extends StatelessWidget {
-  final bool playing;
-  final String label;
-  final VoidCallback onTap;
-  const _ListenButton({required this.playing, required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(30),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            constraints: const BoxConstraints(minHeight: 44),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(30),
-              gradient: playing ? kRedGradient : null,
-              color: playing ? null : kGold.withValues(alpha: 0.14),
-              border: Border.all(color: playing ? kGoldLight : kGold.withValues(alpha: 0.6)),
-            ),
-            child: Text(label,
-                style: appFont(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                    color: playing ? kBeige : inkGold)),
-          ),
-        ),
-      ),
     );
   }
 }

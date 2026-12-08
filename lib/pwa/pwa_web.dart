@@ -6,14 +6,6 @@ external bool _canInstall();
 external bool _isStandalone();
 @JS('erthIsIOS')
 external bool _isIOS();
-@JS('erthSpeak')
-external bool _speak(String text, String lang, String persona);
-@JS('erthStopAudio')
-external void _stopAudio();
-@JS('erthPreloadVoices')
-external void _preloadVoices();
-@JS('erthIsSpeaking')
-external bool _isSpeaking();
 @JS('erthInstall')
 external JSPromise<JSString> _install();
 @JS('ertShare')
@@ -38,27 +30,6 @@ Future<String> pwaInstall() async {
   } catch (_) {
     return 'unavailable';
   }
-}
-
-// ── Guide voice (window.erthSpeak; silent stub until ElevenLabs) ──
-bool ttsIsSpeaking() => _safe(() => _isSpeaking());
-
-/// Returns true when the JS backend started playback. Call from a tap
-/// handler so mobile browsers treat the audio as user-initiated.
-bool ttsSpeak(String text, {required String lang, required String persona}) =>
-    _safe(() => _speak(text, lang, persona));
-
-void ttsStop() {
-  try {
-    _stopAudio();
-  } catch (_) {}
-}
-
-/// Warms the welcome MP3s into memory (idle time) before the first tap.
-void ttsPreload() {
-  try {
-    _preloadVoices();
-  } catch (_) {}
 }
 
 /// Opens the native share sheet. Returns "shared", "aborted" or "unavailable".

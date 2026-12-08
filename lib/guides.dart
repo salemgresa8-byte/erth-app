@@ -3,7 +3,7 @@ part of 'main.dart';
 // ───────────────────── Historical AI guides (personas) ──────────────────────
 // The Smart Guide chat can be led by Emperor Septimius Severus or by Medusa of
 // Leptis Magna. Each guide has its own greeting, tone (system prompt), quick
-// questions, animated portrait (web/assets/guides/) and ElevenLabs voice.
+// questions and animated portrait (web/assets/guides/). Text chat only.
 
 enum GuideId { severus, medusa }
 
@@ -33,17 +33,11 @@ class GuideProfile {
       ? s.t('تحدث مع سيفيروس', 'Talk with Severus')
       : s.t('تحدث مع ميدوسا', 'Talk with Medusa');
 
-  // Arabic greetings match web/audio/*_welcome_ar.mp3 word for word, so
-  // erthSpeak plays the pre-generated file instantly.
   String greeting(AppState s) => id == GuideId.severus
       ? s.t('أهلاً بك في رحاب إرث. أنا الإمبراطور سيبتيموس سيفيروس، ابن لبدة الكبرى. سلني عما شئت من أسرار العمارة وتاريخ الحضارات الليبية.',
           'Salve, traveller! I am Septimius Severus, son of Leptis Magna and emperor of Rome. Ask me about the arches, theatres, forts and strategies that shaped Libya.')
       : s.t('مرحباً بك في عالم الجمال والتاريخ. أنا ميدوسا، حارسة الفنون وأسرار لبدة وقورينا. دعنا نستكشف معاً روائع الفسيفساء والآثار الخالدة.',
           'Welcome, seeker of beauty. I am Medusa, guardian of the Severan Forum of Leptis Magna. Ask me about mosaics, sculpture, Cyrenaic philosophy and the secrets of the oases.');
-
-  String speaking(AppState s) => id == GuideId.severus
-      ? s.t('يتحدث الآن…', 'Speaking…')
-      : s.t('تتحدث الآن…', 'Speaking…');
 
   String thinking(AppState s) =>
       id == GuideId.severus ? s.t('يفكر…', 'Thinking…') : s.t('تفكر…', 'Thinking…');
@@ -106,12 +100,8 @@ const _guideRows = <String, List<String>>{
   'Tell me about the Zliten mosaics': ['Parlami dei mosaici di Zliten', 'Parle-moi des mosaïques de Zliten', 'Bana Zliten mozaiklerinden bahset', '讲讲兹利坦马赛克', 'Расскажи о мозаиках Злитена', 'ズリテンのモザイクについて教えて'],
   'Who were the Cyrenaic philosophers?': ['Chi erano i filosofi cirenaici?', 'Qui étaient les philosophes cyrénaïques ?', 'Kirene filozofları kimlerdi?', '昔兰尼学派的哲学家是谁？', 'Кто такие киренские философы?', 'キュレネ派の哲学者とは誰？'],
   'What secrets does Ghadames hold?': ['Quali segreti custodisce Ghadames?', 'Quels secrets recèle Ghadamès ?', 'Gadames hangi sırları saklıyor?', '古达米斯藏着哪些秘密？', 'Какие тайны хранит Гадамес?', 'ガダメスにはどんな秘密があるの？'],
-  'Voice': ['Voce', 'Voix', 'Ses', '语音', 'Голос', '音声'],
-  'Read aloud': ['Leggi ad alta voce', 'Lire à voix haute', 'Sesli oku', '朗读', 'Прочитать вслух', '読み上げ'],
-  '⏹ Stop audio': ['⏹ Ferma audio', '⏹ Arrêter l’audio', '⏹ Sesi durdur', '⏹ 停止语音', '⏹ Остановить звук', '⏹ 音声を停止'],
-  '🔊 Listen': ['🔊 Ascolta la risposta', '🔊 Écouter la réponse', '🔊 Yanıtı dinle', '🔊 收听回复', '🔊 Прослушать ответ', '🔊 返答を聞く'],
   'Stop': ['Ferma', 'Arrêter', 'Durdur', '停止', 'Стоп', '停止'],
-  'Speaking…': ['Sta parlando…', 'Parle…', 'Konuşuyor…', '正在讲述…', 'Говорит…', '話しています…'],
+  'Guide': ['Guida', 'Guide', 'Rehber', '向导', 'Гид', 'ガイド'],
   'Thinking…': ['Sta pensando…', 'Réfléchit…', 'Düşünüyor…', '正在思考…', 'Думает…', '考えています…'],
   'Change guide': ['Cambia guida', 'Changer de guide', 'Rehberi değiştir', '更换向导', 'Сменить гида', 'ガイドを変更'],
   'AI role-play inspired by history — verify key facts.': ['Interpretazione IA ispirata alla storia: verifica i fatti principali.', 'Incarnation IA inspirée de l\'histoire — vérifiez les faits clés.', 'Tarihten esinlenen yapay zekâ canlandırması — önemli bilgileri doğrulayın.', '受历史启发的AI角色扮演——请核实关键事实。', 'ИИ-образ по мотивам истории — проверяйте ключевые факты.', '歴史に着想を得たAIロールプレイです。重要な事実は確認してください。'],

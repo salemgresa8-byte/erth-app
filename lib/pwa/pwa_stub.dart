@@ -4,10 +4,4 @@ bool pwaIsStandalone() => false;
 bool pwaIsIOS() => false;
 Future<String> pwaInstall() async => 'unavailable';
 
-// Guide voice is web-only (window.erthSpeak).
-bool ttsIsSpeaking() => false;
-bool ttsSpeak(String text, {required String lang, required String persona}) =>
-    false;
-void ttsStop() {}
-void ttsPreload() {}
 Future<String> pwaShare(String text) async => 'unavailable';
