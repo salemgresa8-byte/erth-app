@@ -40,17 +40,14 @@ const _supabaseUrl = 'https://agjmzujptenllpqpkffv.supabase.co';
 const _supabaseAnonKey =
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFnam16dWpwdGVubGxwcXBrZmZ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMjA3NDIsImV4cCI6MjEwOTg5Njc0Mn0.LG1qTX4JoJNCQJEfJoOrqID2JO8THyTbJBvAA7XHP-0';
 
-// Supplied at build time: flutter build web --dart-define=OPENROUTER_API_KEY=...
-// (never commit the key). Without it the chat answers from the local engine.
-// NOTE: any key compiled into a web app is readable by its visitors.
-const String openRouterApiKey = String.fromEnvironment('OPENROUTER_API_KEY');
-const _openRouterUrl = 'https://openrouter.ai/api/v1/chat/completions';
-const _openRouterModels = [
-  'deepseek/deepseek-chat:free',
-  'meta-llama/llama-3.3-70b-instruct:free',
-  'google/gemma-3-27b-it:free',
-  'openrouter/auto',
-];
+// AI calls go through Supabase Edge Functions (`chat`, `diagnose`), which
+// hold the model key server-side. No AI key is compiled into the app.
+String _fnUrl(String name) => '$_supabaseUrl/functions/v1/$name';
+Map<String, String> get _fnHeaders => {
+      'apikey': _supabaseAnonKey,
+      'Authorization': 'Bearer $_supabaseAnonKey',
+      'Content-Type': 'application/json',
+    };
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -5514,31 +5511,20 @@ class _ChatSheetState extends State<ChatSheet> {
       {'role': 'system', 'content': system},
       ...history,
     ];
-    for (final model in openRouterApiKey.isEmpty ? <String>[] : _openRouterModels) {
-      try {
-        final r = await http
-            .post(
-              Uri.parse(_openRouterUrl),
-              headers: {
-                'Authorization': 'Bearer $openRouterApiKey',
-                'Content-Type': 'application/json',
-                'HTTP-Referer': 'https://ert.ly',
-                'X-Title': 'ERT Libyan Heritage',
-              },
-              body: jsonEncode({'model': model, 'messages': body, 'max_tokens': 700}),
-            )
-            .timeout(const Duration(seconds: 25));
-        if (r.statusCode == 200) {
-          final j = jsonDecode(utf8.decode(r.bodyBytes));
-          final c = j['choices']?[0]?['message']?['content'];
-          if (c is String && c.trim().isNotEmpty) {
-            return _Msg(false, c.trim(), guide: id);
-          }
+    try {
+      final r = await http
+          .post(Uri.parse(_fnUrl('chat')),
+              headers: _fnHeaders, body: jsonEncode({'messages': body}))
+          .timeout(const Duration(seconds: 60));
+      if (r.statusCode == 200) {
+        final c = jsonDecode(utf8.decode(r.bodyBytes))['content'];
+        if (c is String && c.trim().isNotEmpty) {
+          return _Msg(false, c.trim(), guide: id);
         }
-        debugPrint('[ERTH] OpenRouter $model -> ${r.statusCode}');
-      } catch (e) {
-        debugPrint('[ERTH] OpenRouter $model failed: $e');
       }
+      debugPrint('[ERTH] chat function -> ${r.statusCode}');
+    } catch (e) {
+      debugPrint('[ERTH] chat function failed: $e');
     }
     return _Msg(false, _localAnswer(q), local: true, guide: id);
   }

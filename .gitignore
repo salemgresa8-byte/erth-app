@@ -20,3 +20,7 @@ local.properties
 .vercel
 .env*
 !.env.example
+
+# Local secrets (explicit; also covered by .env*)
+.env.local
+supabase/functions/.env
