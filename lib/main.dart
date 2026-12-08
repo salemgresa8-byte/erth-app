@@ -640,16 +640,38 @@ class ErthLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mark = Text('ERT',
-        textDirection: TextDirection.ltr,
-        style: logoLatinStyle(size * (horizontal ? 0.58 : 0.5))
-            .copyWith(letterSpacing: size * 0.1, color: inkGold));
+    // "ERT" + thin gold rule + "إرث" (ornate). Always laid out LTR so the
+    // order is identical in Arabic and English; scales down instead of
+    // overflowing narrow app bars.
+    final latin = size * (horizontal ? 0.58 : 0.5);
+    final mark = Row(
+      mainAxisSize: MainAxisSize.min,
+      textDirection: TextDirection.ltr,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text('ERT',
+            textDirection: TextDirection.ltr,
+            style: logoLatinStyle(latin)
+                .copyWith(letterSpacing: size * 0.1, color: inkGold)),
+        Container(
+            width: 1.2,
+            height: latin * 0.9,
+            margin: EdgeInsets.symmetric(horizontal: latin * 0.35),
+            color: inkGold.withValues(alpha: 0.45)),
+        Text('إرث',
+            textDirection: TextDirection.rtl,
+            style: logoArabicStyle(latin * 1.05).copyWith(color: inkGold)),
+      ],
+    );
     final Widget content = horizontal
-        ? Row(mainAxisSize: MainAxisSize.min, children: [
-            ArchEmblem(size: size * 0.95),
-            SizedBox(width: size * 0.25),
-            mark,
-          ])
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              ArchEmblem(size: size * 0.95),
+              SizedBox(width: size * 0.25),
+              mark,
+            ]),
+          )
         : Column(mainAxisSize: MainAxisSize.min, children: [
             ArchEmblem(size: size),
             SizedBox(height: size * 0.15),
@@ -663,7 +685,7 @@ class ErthLogo extends StatelessWidget {
     if (onTap == null) return content;
     return Semantics(
       button: true,
-      label: 'ERT - الرئيسية',
+      label: 'ERT إرث - الرئيسية',
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
