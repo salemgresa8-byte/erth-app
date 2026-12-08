@@ -27,6 +27,7 @@ part 'forum.dart';
 part 'wisdom.dart';
 part 'heritage_catalog.dart';
 part 'theme/typography.dart';
+part 'discovery.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ERT — Libyan heritage platform. Single file, no router.
@@ -3881,6 +3882,7 @@ class HomeTab extends StatelessWidget {
                         child: _Recommendations(state: s))
                     : const SizedBox.shrink(),
           ),
+        if (!isExpert) DiscoveryEntryCard(state: s),
         LayoutBuilder(builder: (context, c) {
           final cards = isExpert
               ? [
