@@ -29,6 +29,7 @@ part 'heritage_catalog.dart';
 part 'theme/typography.dart';
 part 'discovery.dart';
 part 'scanner_ai.dart';
+part 'heritage_narratives.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ERT — Libyan heritage platform. Single file, no router.
@@ -1273,7 +1274,9 @@ final Map<String, (String, String)> _kCaptions = {
 
 /// Caption for a gallery photo, falling back to the site name.
 String photoCaption(String url, HeritageSite site, bool ar) {
-  final c = _kCaptions[url];
+  // Prefer this site's own caption: one photo can sit in several galleries.
+  final own = kPhotoSet[site.id]?.where((p) => p.$1 == url).firstOrNull;
+  final c = own == null ? _kCaptions[url] : (own.$2, own.$3);
   if (c == null) return site.name(ar);
   return ar ? c.$1 : L(c.$2);
 }
@@ -1292,11 +1295,15 @@ class NetPhoto extends StatelessWidget {
   final int cacheWidth;
   final BoxFit fit;
   final Widget Function(BuildContext)? placeholder;
+
+  /// Shown when the photo fails to load; defaults to [placeholder].
+  final Widget Function(BuildContext)? error;
   const NetPhoto(this.url,
       {super.key,
       required this.cacheWidth,
       this.fit = BoxFit.cover,
-      this.placeholder});
+      this.placeholder,
+      this.error});
 
   @override
   Widget build(BuildContext context) {
@@ -1311,7 +1318,7 @@ class NetPhoto extends StatelessWidget {
       filterQuality: FilterQuality.medium,
       gaplessPlayback: true,
       webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-      errorBuilder: (c, __, ___) => ph(c),
+      errorBuilder: (c, __, ___) => error?.call(c) ?? ph(c),
       loadingBuilder: (c, child, progress) => progress == null ? child : ph(c),
     );
   }
@@ -3422,7 +3429,10 @@ void showSiteSheet(BuildContext context, AppState state, HeritageSite s,
               style: TextStyle(
                   fontSize: 18, fontWeight: FontWeight.w800, color: inkGold)),
           const SizedBox(height: 8),
-          Text(s.story(ar), style: const TextStyle(height: 1.8, fontSize: 15)),
+          if (kNarratives[s.id] case final n?)
+            _NarrativeView(n: n, ar: ar)
+          else
+            Text(s.story(ar), style: const TextStyle(height: 1.8, fontSize: 15)),
           if (kRichStory[s.id] case final sections?)
             for (var i = 0; i < sections.length && i < kStoryHeadings.length; i++)
               Padding(
@@ -3512,6 +3522,51 @@ void showSiteSheet(BuildContext context, AppState state, HeritageSite s,
 }
 
 // ───────────────────── Gallery & videos (site sheet) ────────────────────────
+
+/// Hook → story → what you'll see → surprising fact → visiting tips.
+class _NarrativeView extends StatelessWidget {
+  final SiteNarrative n;
+  final bool ar;
+  const _NarrativeView({required this.n, required this.ar});
+
+  @override
+  Widget build(BuildContext context) {
+    String pick((String, String) x) => ar ? x.$1 : L(x.$2);
+    const icons = [
+      Icons.menu_book_outlined,
+      Icons.visibility_outlined,
+      Icons.auto_awesome,
+      Icons.tips_and_updates_outlined,
+    ];
+    final beats = [n.story, n.see, n.fact, n.tips];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 12, 10),
+        decoration: BoxDecoration(
+          border: BorderDirectional(start: BorderSide(color: kGold, width: 3)),
+          color: kGold.withValues(alpha: 0.07),
+        ),
+        child: Text(pick(n.hook),
+            style: titleStyle(16.5).copyWith(height: 1.7, color: inkGold)),
+      ),
+      for (var i = 0; i < beats.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(icons[i], size: 18, color: inkGold),
+              const SizedBox(width: 8),
+              Text(ar ? kNarrativeHeadings[i].$1 : L(kNarrativeHeadings[i].$2),
+                  style: titleStyle(15.5)),
+            ]),
+            const SizedBox(height: 4),
+            Text(pick(beats[i]), style: bodyStyle(15).copyWith(height: 1.8)),
+          ]),
+        ),
+    ]);
+  }
+}
 
 class _GalleryStrip extends StatelessWidget {
   final HeritageSite site;
@@ -3652,6 +3707,13 @@ class _PhotoLightboxState extends State<_PhotoLightbox> {
                 fit: BoxFit.contain,
                 placeholder: (_) => const Center(
                     child: CircularProgressIndicator(color: kGold)),
+                error: (_) => Column(mainAxisSize: MainAxisSize.min, children: [
+                  SizedBox(
+                      width: 220, height: 160, child: _Illustration(widget.site)),
+                  const SizedBox(height: 10),
+                  Text(widget.ar ? 'تعذّر تحميل الصورة' : 'Photo unavailable',
+                      style: const TextStyle(color: Colors.white70)),
+                ]),
               ),
             ),
           ),

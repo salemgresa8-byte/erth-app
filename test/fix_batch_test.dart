@@ -91,4 +91,16 @@ void main() {
     expect(s.takeGuideQuestion(), 'hello');
     expect(s.takeGuideQuestion(), isNull);
   });
+
+  test('every narrative belongs to a catalog entry and has all five beats', () {
+    final ids = {for (final x in [...kSites, ...kSitesExtra]) x.id};
+    for (final e in kNarratives.entries) {
+      expect(ids, contains(e.key));
+      final n = e.value;
+      for (final b in [n.hook, n.story, n.see, n.fact, n.tips]) {
+        expect(b.$1.trim(), isNotEmpty, reason: e.key);
+        expect(b.$2.trim(), isNotEmpty, reason: e.key);
+      }
+    }
+  });
 }

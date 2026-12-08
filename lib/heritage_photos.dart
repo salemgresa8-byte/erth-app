@@ -832,4 +832,260 @@ const kPhotoSet = <String, List<(String, String, String)>>{
       'The ancient city of Shahat'
     ),
   ],
+  // ── Batch 1: newer catalog entries (verified Wikimedia Commons) ──
+  'leptis_theatre': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Theatre%2C_Leptis_Magna%2C_Libya.jpg/960px-Theatre%2C_Leptis_Magna%2C_Libya.jpg',
+      'مدرجات مسرح لبدة المطلة على البحر',
+      'The seating of the Leptis theatre, facing the sea'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Inscription_Theatre_Leptis_Magna_Libya.JPG/960px-Inscription_Theatre_Leptis_Magna_Libya.JPG',
+      'نقش الإهداء على مسرح لبدة',
+      'The dedicatory inscription of the theatre'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Leptis_Magna_sc%C3%A8ne_du_theatre.jpg/960px-Leptis_Magna_sc%C3%A8ne_du_theatre.jpg',
+      'واجهة منصة المسرح وأعمدتها',
+      'The stage front and its columns'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/The_Theatre_of_Leptis_Magna.jpg/960px-The_Theatre_of_Leptis_Magna.jpg',
+      'مسرح لبدة الكبرى',
+      'The Theatre of Leptis Magna'
+    ),
+  ],
+  'severus_arch': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Leptis_Magna_Arch_of_Septimius_Severus.jpg/960px-Leptis_Magna_Arch_of_Septimius_Severus.jpg',
+      'قوس سبتيموس سيفيروس في لبدة',
+      'The Arch of Septimius Severus at Leptis'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Leptis_Magna_Severus_Septimius_Tak%C4%B1_tavan%C4%B1.jpg/960px-Leptis_Magna_Severus_Septimius_Tak%C4%B1_tavan%C4%B1.jpg',
+      'سقف القوس من الداخل',
+      'The vault of the arch from below'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/The_upper_part_the_Arch_of_Septimius_Severus_%28Leptis_Magna%29.jpg/960px-The_upper_part_the_Arch_of_Septimius_Severus_%28Leptis_Magna%29.jpg',
+      'الجزء العلوي من القوس ونقوشه',
+      'The upper part of the arch and its reliefs'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Leptis_Magna_-_Triumphbogen_des_Septimius_Severus_203_n._Chr..jpg/960px-Leptis_Magna_-_Triumphbogen_des_Septimius_Severus_203_n._Chr..jpg',
+      'قوس النصر الذي شُيّد عام 203م',
+      'The triumphal arch raised in 203 AD'
+    ),
+  ],
+  'hadrian_baths': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Leptis_Magna_-_Latrinen_in_den_hadrianischen_Thermen.jpg/960px-Leptis_Magna_-_Latrinen_in_den_hadrianischen_Thermen.jpg',
+      'المراحيض العامة في حمامات هادريان',
+      'The public latrines of the Hadrianic Baths'
+    ),
+  ],
+  'severan_forum': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/7_Severan_Forum.jpg/960px-7_Severan_Forum.jpg',
+      'أعمدة المنتدى وأقواسه',
+      'Columns and arcades of the forum'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/8_Severan_Forum.jpg/960px-8_Severan_Forum.jpg',
+      'أطلال المنتدى السيفيري',
+      'Ruins of the Severan Forum'
+    ),
+  ],
+  'sabratha_theatre': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Theatre_of_Sabratha%2C_Libya.jpg/960px-Theatre_of_Sabratha%2C_Libya.jpg',
+      'مسرح صبراتة وواجهته ذات الطوابق الثلاثة',
+      'Sabratha theatre and its three-storey stage front'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Sabratha_Theatre_-_007.JPG/960px-Sabratha_Theatre_-_007.JPG',
+      'أعمدة واجهة المسرح',
+      'Columns of the stage front'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Sabratha_theatre_14.jpg/960px-Sabratha_theatre_14.jpg',
+      'مسرح صبراتة',
+      'The Theatre of Sabratha'
+    ),
+  ],
+  'tripoli_medina': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Street_in_old_Tripoli_%285282720373%29.jpg/960px-Street_in_old_Tripoli_%285282720373%29.jpg',
+      'زقاق في المدينة القديمة بطرابلس',
+      'A lane in the Old City of Tripoli'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Jammah_An-Naggah.JPG/960px-Jammah_An-Naggah.JPG',
+      'جامع الناقة في المدينة القديمة',
+      'Al-Naqa Mosque in the Old City'
+    ),
+  ],
+  'national_museum': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Red_Castle_Museum.jpg/960px-Red_Castle_Museum.jpg',
+      'متحف السرايا الحمراء',
+      'The Red Castle Museum'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Artifact_at_Tripoli_Museum.jpg/960px-Artifact_at_Tripoli_Museum.jpg',
+      'قطعة أثرية في متحف طرابلس',
+      'An artifact in the Tripoli museum'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Roman_mosaic%2C_Tripoli_Museum%2C_Libya.jpg/960px-Roman_mosaic%2C_Tripoli_Museum%2C_Libya.jpg',
+      'فسيفساء رومانية في متحف طرابلس',
+      'A Roman mosaic in the Tripoli museum'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Three_Graces%2C_Tripoli_Museum%2C_Libya_%283042179766%29.jpg/960px-Three_Graces%2C_Tripoli_Museum%2C_Libya_%283042179766%29.jpg',
+      'منحوتة الحسناوات الثلاث',
+      'The Three Graces sculpture'
+    ),
+  ],
+  'dragut_mosque': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Fonds_Andr%C3%A9_Raymond_%281925-2011%29_-_Libye_-_Tripoli_-_Mosqu%C3%A9e_Dargut_-_Mihrab_%28M%C3%A9diHAL_4232835%29.jpg/960px-Fonds_Andr%C3%A9_Raymond_%281925-2011%29_-_Libye_-_Tripoli_-_Mosqu%C3%A9e_Dargut_-_Mihrab_%28M%C3%A9diHAL_4232835%29.jpg',
+      'محراب جامع درغوت',
+      'The mihrab of the Dragut Mosque'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Fonds_Andr%C3%A9_Raymond_%281925-2011%29_-_Libye_-_Tripoli_-_Mosqu%C3%A9e_Dargut_-_Toit_et_minaret_%28M%C3%A9diHAL_4232895%29.jpg/960px-Fonds_Andr%C3%A9_Raymond_%281925-2011%29_-_Libye_-_Tripoli_-_Mosqu%C3%A9e_Dargut_-_Toit_et_minaret_%28M%C3%A9diHAL_4232895%29.jpg',
+      'سقف الجامع ومئذنته',
+      'The mosque roof and minaret'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Fonds_Andr%C3%A9_Raymond_%281925-2011%29_-_Libye_-_Tripoli_-_Mosqu%C3%A9e_Dargut_-_Fa%C3%A7ade_nord-ouest_%28M%C3%A9diHAL_4232785%29.jpg/960px-Fonds_Andr%C3%A9_Raymond_%281925-2011%29_-_Libye_-_Tripoli_-_Mosqu%C3%A9e_Dargut_-_Fa%C3%A7ade_nord-ouest_%28M%C3%A9diHAL_4232785%29.jpg',
+      'الواجهة الشمالية الغربية للجامع',
+      'The north-west facade of the mosque'
+    ),
+  ],
+  'gurgi_mosque': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Gurgi_Mosque_Exterior_Tripoli_Libya.JPG/960px-Gurgi_Mosque_Exterior_Tripoli_Libya.JPG',
+      'جامع قرجي من الخارج',
+      'Gurgi Mosque from outside'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Gurgi_Mosque_Interior_Tripoli_Libya.JPG/960px-Gurgi_Mosque_Interior_Tripoli_Libya.JPG',
+      'قاعة الصلاة في جامع قرجي',
+      'The prayer hall of the Gurgi Mosque'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Tripoli_-_Gurgi-Moschee_1833_bis_34_erbaut%2C_Wand_mit_Fayencen.jpg/960px-Tripoli_-_Gurgi-Moschee_1833_bis_34_erbaut%2C_Wand_mit_Fayencen.jpg',
+      'جدار مكسوّ بالبلاط الخزفي',
+      'A wall clad in ceramic tiles'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Gurji_Mosque_from_Marcous_Arch%2C_Tripoli_-_Libya.jpg/960px-Gurji_Mosque_from_Marcous_Arch%2C_Tripoli_-_Libya.jpg',
+      'جامع قرجي من جهة قوس ماركوس أوريليوس',
+      'Gurgi Mosque seen from the Arch of Marcus Aurelius'
+    ),
+  ],
+  'karamanli_mosque': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Ahmed_Pasha_Karamanli_Mosque_on_Souq_El_Mushir_Street_Tripoli_Libya.JPG/960px-Ahmed_Pasha_Karamanli_Mosque_on_Souq_El_Mushir_Street_Tripoli_Libya.JPG',
+      'جامع أحمد باشا القرمانلي في شارع سوق المشير',
+      'The Karamanli Mosque on Souq al-Mushir street'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Ahmed_Pasha_Karamanli_Mosque_Interior_Tripoli_Libya.JPG/960px-Ahmed_Pasha_Karamanli_Mosque_Interior_Tripoli_Libya.JPG',
+      'داخل جامع القرمانلي',
+      'Inside the Karamanli Mosque'
+    ),
+  ],
+  'ghirza': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Ghirza_NecropoliS_Tomba1.jpg/960px-Ghirza_NecropoliS_Tomba1.jpg',
+      'ضريح في المقبرة الجنوبية بغيرزة',
+      'A tomb in the southern necropolis of Ghirza'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Mausoleum_at_Ghirza%2C_Libya_%286224198960%29.jpg/960px-Mausoleum_at_Ghirza%2C_Libya_%286224198960%29.jpg',
+      'ضريح في وادي غيرزة',
+      'A mausoleum in Wadi Ghirza'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Ghirza_NecropoliN_TombaA_LatoS.jpg/960px-Ghirza_NecropoliN_TombaA_LatoS.jpg',
+      'ضريح في المقبرة الشمالية بغيرزة',
+      'A tomb in the northern necropolis of Ghirza'
+    ),
+  ],
+  'nalut': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Nalut1.jpg/960px-Nalut1.jpg',
+      'نالوت على حافة الجبل',
+      'Nalut on the mountain edge'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Nalut_ruins.jpg/960px-Nalut_ruins.jpg',
+      'أطلال نالوت القديمة',
+      'Ruins of old Nalut'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Nalut_old_2.jpg/960px-Nalut_old_2.jpg',
+      'البلدة القديمة في نالوت',
+      'The old town of Nalut'
+    ),
+  ],
+  'jadu': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Near_Jadu_1_-_panoramio.jpg/960px-Near_Jadu_1_-_panoramio.jpg',
+      'طبيعة الجبل قرب جادو',
+      'Mountain landscape near Jadu'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Jadu%2Csouth_side_-_panoramio.jpg/960px-Jadu%2Csouth_side_-_panoramio.jpg',
+      'الجهة الجنوبية من جادو',
+      'The south side of Jadu'
+    ),
+  ],
+  'matkhandouch': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Mathendous_giraffes.jpg/960px-Mathendous_giraffes.jpg',
+      'نقش الزرافات في وادي متخندوش',
+      'Giraffe engravings in Wadi Mathendous'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Mathendous_elephant.jpg/960px-Mathendous_elephant.jpg',
+      'نقش فيل',
+      'An elephant engraving'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Mathendous_fighting_cats.jpg/960px-Mathendous_fighting_cats.jpg',
+      'نقش «القطط المتقاتلة» الشهير',
+      'The famous “fighting cats” engraving'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Wadi_Mathandous%2C_Felsgravur_Krokodil.jpg/960px-Wadi_Mathandous%2C_Felsgravur_Krokodil.jpg',
+      'نقش تمساح',
+      'A crocodile engraving'
+    ),
+  ],
+  'teshuinat': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Rock-Art_Sites_of_Tadrart_Acacus-109792.jpg/960px-Rock-Art_Sites_of_Tadrart_Acacus-109792.jpg',
+      'موقع فن صخري في تادرارت أكاكوس',
+      'A rock-art site in the Tadrart Acacus'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Tadrart_Acacus_1.jpg/960px-Tadrart_Acacus_1.jpg',
+      'جبال تادرارت أكاكوس',
+      'The Tadrart Acacus mountains'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Libya_4924_Pictograms_Tadrart_Acacus_Luca_Galuzzi_2007.jpg/960px-Libya_4924_Pictograms_Tadrart_Acacus_Luca_Galuzzi_2007.jpg',
+      'رسوم صخرية في أكاكوس',
+      'Rock paintings in the Acacus'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Libya_5041_Petroglyphs_Tadrart_Acacus_Luca_Galuzzi_2007.jpg/960px-Libya_5041_Petroglyphs_Tadrart_Acacus_Luca_Galuzzi_2007.jpg',
+      'نقوش صخرية في أكاكوس',
+      'Rock engravings in the Acacus'
+    ),
+  ],
 };
