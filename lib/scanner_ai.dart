@@ -87,12 +87,8 @@ Future<DiagnosisReport> diagnoseArtifact(Uint8List bytes,
   try {
     r = await http
         .post(
-          Uri.parse('$_supabaseUrl/functions/v1/diagnose'),
-          headers: {
-            'apikey': _supabaseAnonKey,
-            'Authorization': 'Bearer $_supabaseAnonKey',
-            'Content-Type': 'application/json',
-          },
+          Uri.parse(_fnUrl('diagnose')),
+          headers: _fnHeaders,
           body: jsonEncode({
             'image': base64Encode(bytes),
             'mime': mime,
@@ -104,7 +100,10 @@ Future<DiagnosisReport> diagnoseArtifact(Uint8List bytes,
     throw const DiagnosisException(DiagError.timeout);
   } catch (e) {
     debugPrint('[ERTH] diagnose request failed: $e');
-    throw const DiagnosisException(DiagError.network);
+    // Online but the function is unreachable (not deployed / no CORS on the
+    // gateway's 404): report it as a disabled service, not a raw error.
+    throw DiagnosisException(
+        deviceOnline() ? DiagError.notConfigured : DiagError.network);
   }
   if (r.statusCode == 503 || r.statusCode == 404) {
     throw const DiagnosisException(DiagError.notConfigured);

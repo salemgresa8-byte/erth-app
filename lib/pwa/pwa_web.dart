@@ -6,6 +6,8 @@ external bool _canInstall();
 external bool _isStandalone();
 @JS('erthIsIOS')
 external bool _isIOS();
+@JS('navigator.onLine')
+external bool get _onLine;
 @JS('erthInstall')
 external JSPromise<JSString> _install();
 @JS('ertShare')
@@ -22,6 +24,15 @@ bool _safe(bool Function() f) {
 bool pwaCanInstall() => _safe(() => _canInstall());
 bool pwaIsStandalone() => _safe(() => _isStandalone());
 bool pwaIsIOS() => _safe(() => _isIOS());
+
+/// Browser connectivity (true when unknown).
+bool deviceOnline() {
+  try {
+    return _onLine;
+  } catch (_) {
+    return true;
+  }
+}
 
 /// Returns "accepted", "dismissed" or "unavailable".
 Future<String> pwaInstall() async {
