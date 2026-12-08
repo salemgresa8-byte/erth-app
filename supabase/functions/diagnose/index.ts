@@ -1,0 +1,181 @@
+// ERT — artifact condition diagnosis (Supabase Edge Function, Deno).
+//
+// POST { image: <base64>, mime: "image/jpeg", lang: "ar" | "en" }
+// → 200 { status, material, damages[], overall_severity, overall_confidence,
+//         summary, first_aid[], avoid[] }
+//
+// The vision-model key never ships to the browser. Set it from a local,
+// gitignored env file:
+//   supabase secrets set --env-file supabase/functions/.env
+//   supabase functions deploy diagnose
+// Optional: DIAGNOSE_MODEL (any OpenRouter vision model).
+
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+const DEFAULT_MODEL = "google/gemini-2.5-flash";
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+const DAMAGE_TYPES = [
+  "cracks",
+  "erosion",
+  "salt",
+  "missing_parts",
+  "biological_growth",
+  "discoloration",
+  "other",
+] as const;
+const SEVERITIES = ["low", "medium", "critical"] as const;
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+}
+
+function systemPrompt(lang: "ar" | "en"): string {
+  const language = lang === "ar" ? "Modern Standard Arabic" : "English";
+  return `You are a cultural-heritage conservation assistant. You look at ONE photo of an artifact or monument and write a short, practical condition report for a restorer.
+Reply with a single JSON object only, no prose, using exactly this shape:
+{
+  "status": "ok" | "unclear" | "not_artifact",
+  "unclear_reason": string,               // only when status != "ok"
+  "material": { "name": string, "confidence": number },   // 0..1
+  "damages": [ { "type": ${DAMAGE_TYPES.map((t) => `"${t}"`).join(" | ")},
+                 "label": string, "location": string,
+                 "severity": "low" | "medium" | "critical",
+                 "confidence": number } ],
+  "overall_severity": "low" | "medium" | "critical",
+  "overall_confidence": number,
+  "summary": string,                      // max 2 sentences
+  "first_aid": [string],                  // 2-5 safe, reversible first-aid steps
+  "avoid": [string]                       // 2-4 things NOT to do
+}
+Rules:
+- All human-readable strings in ${language}.
+- Use "unclear" if the photo is blurry, too dark, too far, or the surface is not visible; use "not_artifact" if no artifact/monument is shown.
+- Only report damage you can actually see; lower the confidence when unsure.
+- Recommend minimal, reversible, non-invasive first aid (documentation, stabilisation, shelter, gentle dry cleaning). Never recommend irreversible chemical treatment without a conservator.`;
+}
+
+function clamp01(v: unknown): number {
+  const n = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0;
+}
+
+function str(v: unknown, max = 400): string {
+  return typeof v === "string" ? v.trim().slice(0, max) : "";
+}
+
+function strList(v: unknown, maxItems: number): string[] {
+  return Array.isArray(v) ? v.map((x) => str(x, 300)).filter(Boolean).slice(0, maxItems) : [];
+}
+
+function pick<T extends string>(v: unknown, allowed: readonly T[], fallback: T): T {
+  return allowed.includes(v as T) ? (v as T) : fallback;
+}
+
+/** Validates the model output into a fixed shape (never trust raw output). */
+function normalize(raw: Record<string, unknown>) {
+  const status = pick(raw.status, ["ok", "unclear", "not_artifact"] as const, "unclear");
+  const material = (raw.material ?? {}) as Record<string, unknown>;
+  const damages = Array.isArray(raw.damages) ? raw.damages : [];
+  return {
+    status,
+    unclear_reason: str(raw.unclear_reason),
+    material: { name: str(material.name, 120), confidence: clamp01(material.confidence) },
+    damages: damages.slice(0, 8).map((d) => {
+      const o = (d ?? {}) as Record<string, unknown>;
+      return {
+        type: pick(o.type, DAMAGE_TYPES, "other"),
+        label: str(o.label, 120),
+        location: str(o.location, 160),
+        severity: pick(o.severity, SEVERITIES, "medium"),
+        confidence: clamp01(o.confidence),
+      };
+    }),
+    overall_severity: pick(raw.overall_severity, SEVERITIES, "medium"),
+    overall_confidence: clamp01(raw.overall_confidence),
+    summary: str(raw.summary, 600),
+    first_aid: strList(raw.first_aid, 6),
+    avoid: strList(raw.avoid, 5),
+  };
+}
+
+function extractJson(text: string): Record<string, unknown> | null {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    return JSON.parse(text.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+
+  const key = Deno.env.get("OPENROUTER_API_KEY");
+  if (!key) return json({ error: "not_configured" }, 503);
+
+  let body: { image?: unknown; mime?: unknown; lang?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: "bad_request" }, 400);
+  }
+  const image = typeof body.image === "string" ? body.image : "";
+  const mime = typeof body.mime === "string" && ALLOWED_MIME.has(body.mime) ? body.mime : "image/jpeg";
+  const lang = body.lang === "en" ? "en" : "ar";
+  if (!image || !/^[A-Za-z0-9+/=]+$/.test(image)) return json({ error: "bad_image" }, 400);
+  if (image.length * 0.75 > MAX_IMAGE_BYTES) return json({ error: "image_too_large" }, 413);
+
+  let r: Response;
+  try {
+    r = await fetch(OPENROUTER_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        "X-Title": "ERT Heritage Diagnosis",
+      },
+      body: JSON.stringify({
+        model: Deno.env.get("DIAGNOSE_MODEL") || DEFAULT_MODEL,
+        temperature: 0.2,
+        max_tokens: 1200,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: systemPrompt(lang) },
+          {
+            role: "user",
+            content: [
+              { type: "text", text: "Diagnose the condition of this artifact." },
+              { type: "image_url", image_url: { url: `data:${mime};base64,${image}` } },
+            ],
+          },
+        ],
+      }),
+      signal: AbortSignal.timeout(50_000),
+    });
+  } catch (e) {
+    console.error("diagnose: upstream unreachable", e);
+    return json({ error: "upstream_unreachable" }, 502);
+  }
+  if (!r.ok) {
+    console.error("diagnose: upstream status", r.status, await r.text().catch(() => ""));
+    return json({ error: "upstream_error" }, 502);
+  }
+  const data = await r.json().catch(() => null);
+  const content = data?.choices?.[0]?.message?.content;
+  const parsed = typeof content === "string" ? extractJson(content) : null;
+  if (!parsed) return json({ error: "bad_model_output" }, 502);
+  return json(normalize(parsed));
+});

@@ -28,6 +28,7 @@ part 'wisdom.dart';
 part 'heritage_catalog.dart';
 part 'theme/typography.dart';
 part 'discovery.dart';
+part 'scanner_ai.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ERT — Libyan heritage platform. Single file, no router.
@@ -2908,7 +2909,7 @@ class AppShell extends StatelessWidget {
                 NavigationDestination(
                     icon: const Icon(Icons.crop_free),
                     selectedIcon: const Icon(Icons.crop_free),
-                    label: s.t('الماسح', 'Scanner')),
+                    label: s.t('التشخيص', 'Diagnosis')),
                 NavigationDestination(
                     icon: const Icon(Icons.science_outlined),
                     selectedIcon: const Icon(Icons.science_outlined),
@@ -3841,8 +3842,8 @@ class HomeTab extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                     isExpert
-                        ? s.t('لوحة متابعة أعمال الترميم والعتاد',
-                            'Restoration and equipment dashboard')
+                        ? s.t('لوحة متابعة أعمال الترميم',
+                            'Restoration dashboard')
                         : s.t(s.bannerAr, s.bannerEn),
                     style: bodyStyle(14)),
               ]),
@@ -3914,7 +3915,7 @@ class HomeTab extends StatelessWidget {
                 minimumSize: const Size.fromHeight(50)),
             onPressed: () => s.setTab(2),
             icon: const Icon(Icons.document_scanner),
-            label: Text(s.t('ماسح العتاد والآثار', 'Equipment & artifact scanner'),
+            label: Text(s.t('تشخيص حالة الأثر', 'Artifact diagnosis'),
                 style: const TextStyle(fontWeight: FontWeight.w800)),
           ),
         ],
@@ -4301,51 +4302,7 @@ class SitesTab extends StatelessWidget {
 
 // ─────────────────────────────── Scanner ────────────────────────────────────
 
-class _Material {
-  final String ar, en, formula, batch, payload;
-  final DateTime expiry;
-  final String useAr, useEn;
-  const _Material(this.ar, this.en, this.formula, this.batch, this.payload,
-      this.expiry, this.useAr, this.useEn);
-}
-
-final _materials = <_Material>[
-  _Material('بارالويد B-72', 'Paraloid B-72', 'Acrylic copolymer', 'PB-2407',
-      'ERTH-MAT:PB72:PB-2407', DateTime(2027, 9, 30),
-      'مثبّت وراتنج لاصق للحجر والسيراميك', 'Consolidant and adhesive for stone and ceramics'),
-  _Material('جير نانوي', 'Nano-Lime Ca(OH)₂', 'Ca(OH)₂', 'NL-1192',
-      'ERTH-MAT:NLIME:NL-1192', DateTime(2027, 3, 15),
-      'تثبيت الحجر الجيري المتفتت', 'Consolidation of friable limestone'),
-  _Material('سيليكات الإيثيل', 'Ethyl Silicate', 'Si(OC₂H₅)₄', 'ES-0558',
-      'ERTH-MAT:ETSIL:ES-0558', DateTime.now().add(const Duration(days: 30)),
-      'تقوية الأحجار الرملية', 'Strengthening of sandstone'),
-  _Material('شمع دقيق التبلور', 'Micro-crystalline Wax', 'Hydrocarbon wax', 'MW-8841',
-      'ERTH-MAT:MCWAX:MW-8841', DateTime(2026, 6, 30),
-      'طبقة حماية نهائية للمعادن والحجر', 'Final protective coating for metal and stone'),
-];
-
-class _Finding {
-  final String ar, en, recAr, recEn;
-  final double severity;
-  final String chemicals;
-  const _Finding(this.ar, this.en, this.recAr, this.recEn, this.severity,
-      this.chemicals);
-}
-
-const _findings = <_Finding>[
-  _Finding('تآكل سطح الحجر', 'Stone surface erosion',
-      'تنظيف ميكانيكي لطيف ثم تثبيت بالجير النانوي وتكرار التطبيق حتى التشبع.',
-      'Gentle mechanical cleaning, then consolidate with nano-lime until saturation.',
-      0.62, 'Nano-Lime Ca(OH)₂'),
-  _Finding('تزهّر الأملاح', 'Salt efflorescence',
-      'إزالة الأملاح بكمادات الورق المبلل، ومعالجة مصدر الرطوبة قبل أي تثبيت.',
-      'Desalinate with wet-paper poultices and fix the moisture source before consolidating.',
-      0.74, 'Deionized water poultice, Paraloid B-72 (after drying)'),
-  _Finding('شقوق إنشائية', 'Structural cracks',
-      'رصد الحركة بمقاييس الشقوق، ثم حقن ملاط جيري مرن ودعم مؤقت للعناصر المتأثرة.',
-      'Monitor movement with crack gauges, then inject flexible lime grout and add temporary support.',
-      0.88, 'Hydraulic lime grout, Ethyl Silicate'),
-];
+enum _ScanPhase { idle, loading, result, unclear, error }
 
 class ScannerTab extends StatefulWidget {
   final AppState state;
@@ -4355,20 +4312,20 @@ class ScannerTab extends StatefulWidget {
   State<ScannerTab> createState() => _ScannerTabState();
 }
 
+/// One job: photograph (or upload) an artifact and get an AI condition report.
 class _ScannerTabState extends State<ScannerTab>
     with SingleTickerProviderStateMixin {
   late final AnimationController _laser = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1600))
-    ..repeat(reverse: true);
+      vsync: this, duration: const Duration(milliseconds: 1600));
   final _picker = ImagePicker();
-  int mode = 0; // 0 equipment, 1 diagnosis
   Uint8List? image;
-  bool scanning = false;
-  int counter = 0;
-  _Material? mat;
-  _Finding? finding;
+  String _mime = 'image/jpeg';
+  _ScanPhase phase = _ScanPhase.idle;
+  DiagnosisReport? report;
+  String _errorText = '';
 
   AppState get s => widget.state;
+  bool get busy => phase == _ScanPhase.loading;
 
   @override
   void dispose() {
@@ -4378,115 +4335,116 @@ class _ScannerTabState extends State<ScannerTab>
 
   Future<void> _pick(ImageSource src) async {
     try {
-      final f = await _picker.pickImage(source: src, maxWidth: 1400);
-      if (f == null) return;
+      final f = await _picker.pickImage(
+          source: src, maxWidth: 1600, maxHeight: 1600, imageQuality: 85);
+      if (f == null) return; // user cancelled
       final bytes = await f.readAsBytes();
       if (!mounted) return;
-      setState(() => image = bytes);
-      await _scan(seed: bytes.length);
+      final m = f.mimeType ?? '';
+      setState(() {
+        image = bytes;
+        _mime = const {'image/png', 'image/webp'}.contains(m) ? m : 'image/jpeg';
+      });
+      await _diagnose();
     } catch (e) {
       debugPrint('[ERTH] image pick failed: $e');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(s.t('تعذر الوصول إلى الكاميرا/الملفات',
-              'Could not access camera/files'))));
+      final msg = '$e'.toLowerCase();
+      final denied = (e is PlatformException && e.code.contains('denied')) ||
+          msg.contains('denied') ||
+          msg.contains('notallowed') ||
+          msg.contains('permission');
+      _fail(denied
+          ? s.t('لم يُسمح بالوصول إلى الكاميرا. فعّل الإذن من إعدادات المتصفح أو الجهاز، أو ارفع صورة من المعرض بدلًا من ذلك.',
+              'Camera access was denied. Allow it in your browser or device settings, or upload a photo from your gallery instead.')
+          : s.t('تعذّر فتح الكاميرا أو الملفات. حاول مرة أخرى.',
+              'Could not open the camera or files. Please try again.'));
     }
   }
 
-  Future<void> _scan({int? seed}) async {
+  void _fail(String text) => setState(() {
+        phase = _ScanPhase.error;
+        _errorText = text;
+        _laser.stop();
+      });
+
+  Future<void> _diagnose() async {
+    final bytes = image;
+    if (bytes == null) return;
     setState(() {
-      scanning = true;
-      mat = null;
-      finding = null;
+      phase = _ScanPhase.loading;
+      report = null;
     });
-    await Future<void>.delayed(const Duration(milliseconds: 2200));
-    if (!mounted) return;
-    counter++;
-    final n = (seed ?? 0) + counter;
-    setState(() {
-      scanning = false;
-      if (mode == 0) {
-        mat = _materials[n % _materials.length];
-      } else {
-        finding = _findings[n % _findings.length];
-      }
-    });
+    _laser.repeat(reverse: true);
+    try {
+      final r = await diagnoseArtifact(bytes, mime: _mime, lang: s.ar ? 'ar' : 'en');
+      if (!mounted) return;
+      _laser.stop();
+      setState(() {
+        report = r;
+        phase = r.usable ? _ScanPhase.result : _ScanPhase.unclear;
+      });
+    } on DiagnosisException catch (e) {
+      if (!mounted) return;
+      _fail(switch (e.kind) {
+        DiagError.network => s.t('لا يوجد اتصال بالإنترنت أو تعذّر الوصول إلى الخادم. تحقّق من الشبكة ثم أعد المحاولة.',
+            'No internet connection or the server is unreachable. Check your network and retry.'),
+        DiagError.timeout => s.t('استغرق التحليل وقتًا أطول من المتوقع. أعد المحاولة بعد قليل.',
+            'The analysis took too long. Please retry in a moment.'),
+        DiagError.notConfigured => s.t('خدمة التشخيص غير مفعّلة حاليًا على الخادم.',
+            'The diagnosis service is not enabled on the server yet.'),
+        DiagError.tooLarge => s.t('الصورة كبيرة جدًا. جرّب صورة أصغر.',
+            'The image is too large. Try a smaller photo.'),
+        DiagError.service => s.t('تعذّر إكمال التحليل الآن. أعد المحاولة.',
+            'The analysis could not be completed right now. Please retry.'),
+      });
+    }
   }
 
-  ({String label, Color color}) _expiry(_Material m) {
-    final days = m.expiry.difference(DateTime.now()).inDays;
-    if (days < 0) {
-      return (label: s.t('منتهي الصلاحية', 'Expired'), color: const Color(0xFFD64535));
-    }
-    if (days < 60) {
-      return (label: s.t('قارب على الانتهاء', 'Expiring soon'), color: const Color(0xFFD9772F));
-    }
-    return (label: s.t('صالح', 'Valid'), color: const Color(0xFF4E9A5C));
-  }
+  void _reset() => setState(() {
+        image = null;
+        report = null;
+        phase = _ScanPhase.idle;
+        _laser.stop();
+      });
+
+  Color _sevColor(DiagSeverity v) => switch (v) {
+        DiagSeverity.low => const Color(0xFF4E9A5C),
+        DiagSeverity.medium => const Color(0xFFD9772F),
+        DiagSeverity.critical => const Color(0xFFD64535),
+      };
+
+  String _sevLabel(DiagSeverity v) => switch (v) {
+        DiagSeverity.low => s.t('منخفضة', 'Low'),
+        DiagSeverity.medium => s.t('متوسطة', 'Medium'),
+        DiagSeverity.critical => s.t('حرجة', 'Critical'),
+      };
+
+  String _damageType(String t) => switch (t) {
+        'cracks' => s.t('تشققات', 'Cracks'),
+        'erosion' => s.t('تآكل', 'Erosion'),
+        'salt' => s.t('أملاح', 'Salts'),
+        'missing_parts' => s.t('أجزاء مفقودة', 'Missing parts'),
+        'biological_growth' => s.t('نمو حيوي', 'Biological growth'),
+        'discoloration' => s.t('تغيّر اللون', 'Discoloration'),
+        _ => s.t('ضرر آخر', 'Other damage'),
+      };
+
+  String _pct(double v) => '${(v * 100).round()}%';
 
   @override
   Widget build(BuildContext context) {
-    final p = Pal.of(context);
     final isExpert = s.role == UserRole.expert;
-    Widget seg(int v, String label) => Expanded(
-          child: GestureDetector(
-            onTap: () => setState(() {
-              mode = v;
-              mat = null;
-              finding = null;
-            }),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              height: 50,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                gradient: mode == v ? kRedGradient : null,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Text(label,
-                  style: appFont(
-                      fontSize: 15,
-                      fontWeight: mode == v ? FontWeight.w700 : FontWeight.w500,
-                      color: mode == v ? inkBody : inkMuted)),
-            ),
-          ),
-        );
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, kFabClearance),
       children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Expanded(
-            child: Text(s.t('ماسح العتاد والآثار', 'Equipment & Artifact Scanner'),
-                style: titleStyle(24)),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: kGold.withValues(alpha: 0.35)),
-            ),
-            child: Text(s.t('4 من 6', '4 of 6'), style: bodyStyle(14)),
-          ),
-        ]),
+        Text(s.t('تشخيص حالة الأثر', 'Artifact condition diagnosis'),
+            style: titleStyle(24)),
         const SizedBox(height: 6),
         Text(
-            s.t('نسخة تجريبية: النتائج محاكاة تعليمية ولا تمثل تحليلاً مخبرياً أو كيميائياً حقيقياً للصورة، ولا تقدم أي ادعاءات طبية أو تتعلق بالسلامة.',
-                'Demo: results are an educational simulation, not a real laboratory or chemical analysis of the image, and make no medical or safety claims.'),
-            style: captionStyle(13)),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(6),
-          decoration: BoxDecoration(
-            color: fieldFill,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: kGold.withValues(alpha: 0.25)),
-          ),
-          child: Row(children: [
-            seg(0, s.t('فحص العتاد والمواد', 'Equipment & materials')),
-            const SizedBox(width: 6),
-            seg(1, s.t('تشخيص حالة الأثر', 'Artifact diagnosis')),
-          ]),
-        ),
+            s.t('صوّر القطعة أو ارفع صورتها، وسيحلّل الذكاء الاصطناعي المادة والأضرار ويقترح إسعافًا أوليًا آمنًا.',
+                'Photograph or upload the artifact; AI analyses its material and damage and suggests safe first aid.'),
+            style: captionStyle(13.5)),
         const SizedBox(height: 16),
         AspectRatio(
           aspectRatio: 1,
@@ -4500,48 +4458,66 @@ class _ScannerTabState extends State<ScannerTab>
             child: Stack(fit: StackFit.expand, children: [
               if (image != null)
                 RepaintBoundary(
-                    child: Image.memory(image!,
-                        fit: BoxFit.cover, cacheWidth: 900))
+                    child: Image.memory(image!, fit: BoxFit.cover, cacheWidth: 900))
               else
                 Center(
-                  child: Icon(Icons.crop_free,
-                      size: 84, color: kMuted.withValues(alpha: 0.25)),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.center_focus_weak,
+                        size: 84, color: kMuted.withValues(alpha: 0.3)),
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 30),
+                      child: Text(
+                          s.t('ضوء جيد، مسافة قريبة، والسطح المتضرر في المنتصف',
+                              'Good light, close up, damaged surface centred'),
+                          textAlign: TextAlign.center,
+                          style: captionStyle(13).copyWith(color: kMuted)),
+                    ),
+                  ]),
                 ),
               CustomPaint(painter: _BracketPainter(kGoldLight)),
-              AnimatedBuilder(
-                animation: _laser,
-                builder: (_, __) => Align(
-                  alignment: Alignment(0, _laser.value * 1.6 - 0.8),
-                  child: Container(
-                    height: 3,
-                    margin: const EdgeInsets.symmetric(horizontal: 34),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(3),
-                      gradient: const LinearGradient(colors: [
-                        Color(0x00DFB85C),
-                        kGoldLight,
-                        kGoldPale,
-                        kGoldLight,
-                        Color(0x00DFB85C),
-                      ]),
-                      boxShadow: [
-                        BoxShadow(
-                            color: kGoldLight.withValues(alpha: 0.8),
-                            blurRadius: scanning ? 18 : 10,
-                            spreadRadius: scanning ? 2 : 0),
-                      ],
+              if (busy) ...[
+                AnimatedBuilder(
+                  animation: _laser,
+                  builder: (_, __) => Align(
+                    alignment: Alignment(0, _laser.value * 1.6 - 0.8),
+                    child: Container(
+                      height: 3,
+                      margin: const EdgeInsets.symmetric(horizontal: 34),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(3),
+                        gradient: const LinearGradient(colors: [
+                          Color(0x00DFB85C),
+                          kGoldLight,
+                          kGoldPale,
+                          kGoldLight,
+                          Color(0x00DFB85C),
+                        ]),
+                        boxShadow: [
+                          BoxShadow(
+                              color: kGoldLight.withValues(alpha: 0.8),
+                              blurRadius: 18,
+                              spreadRadius: 2),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              if (scanning)
                 Container(
                   color: Colors.black38,
                   alignment: Alignment.bottomCenter,
                   padding: const EdgeInsets.all(14),
-                  child: Text(s.t('جارٍ المسح...', 'Scanning...'),
-                      style: bodyStyle(14)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: kGoldLight)),
+                    const SizedBox(width: 10),
+                    Text(s.t('جارٍ تحليل الصورة…', 'Analysing the photo…'),
+                        style: bodyStyle(14).copyWith(color: kBeige)),
+                  ]),
                 ),
+              ],
             ]),
           ),
         ),
@@ -4550,115 +4526,174 @@ class _ScannerTabState extends State<ScannerTab>
           Expanded(
             child: GoldButton(
               label: s.t('التقاط صورة', 'Take photo'),
-              onPressed: scanning ? null : () => _pick(ImageSource.camera),
+              icon: Icons.photo_camera_outlined,
+              onPressed: busy ? null : () => _pick(ImageSource.camera),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: GlassButton(
               label: s.t('رفع صورة', 'Upload photo'),
-              onPressed: scanning ? null : () => _pick(ImageSource.gallery),
+              onPressed: busy ? null : () => _pick(ImageSource.gallery),
             ),
           ),
         ]),
-        const SizedBox(height: 12),
-        GlassButton(
-          pill: true,
-          label: s.t('مسح مباشر (محاكاة)', 'Live scan (simulated)'),
-          onPressed: scanning ? null : () => _scan(),
-        ),
         const SizedBox(height: 18),
-        if (mat != null) _equipmentResult(p, isExpert),
-        if (finding != null) _diagnosisResult(p, isExpert),
+        if (phase == _ScanPhase.error) _errorCard(),
+        if (phase == _ScanPhase.unclear) _unclearCard(),
+        if (phase == _ScanPhase.result && report != null) _reportCard(report!, isExpert),
+        const SizedBox(height: 14),
+        _disclaimer(),
       ],
     );
   }
 
-  Widget _card(Pal p, List<Widget> children) => Container(
+  Widget _card(List<Widget> children) => Container(
         padding: const EdgeInsets.all(18),
         decoration: cardDeco(),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
       );
 
-  Widget _equipmentResult(Pal p, bool isExpert) {
-    final m = mat!;
-    final e = _expiry(m);
-    final d = m.expiry;
-    return _card(p, [
+  Widget _errorCard() => _card([
+        Row(children: [
+          const Icon(Icons.wifi_off_rounded, color: Color(0xFFD9772F)),
+          const SizedBox(width: 10),
+          Expanded(child: Text(s.t('تعذّر التحليل', 'Analysis failed'), style: titleStyle(18))),
+        ]),
+        const SizedBox(height: 8),
+        Text(_errorText, style: bodyStyle(14.5).copyWith(height: 1.7)),
+        if (image != null) ...[
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _diagnose,
+            icon: const Icon(Icons.refresh),
+            label: Text(s.t('أعد المحاولة', 'Retry')),
+          ),
+        ],
+      ]);
+
+  Widget _unclearCard() {
+    final r = report!;
+    final notArtifact = r.status == 'not_artifact';
+    return _card([
       Row(children: [
+        const Icon(Icons.blur_on_rounded, color: Color(0xFFD9772F)),
+        const SizedBox(width: 10),
         Expanded(
-          child: Text(s.ar ? m.ar : m.en,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-        ),
-        Chip(
-          label: Text(e.label,
-              style: TextStyle(color: e.color, fontWeight: FontWeight.w700)),
-          side: BorderSide(color: e.color),
+          child: Text(
+              notArtifact
+                  ? s.t('لم نتعرّف على أثرٍ في الصورة', 'No artifact recognised')
+                  : s.t('الصورة غير واضحة', 'The photo is unclear'),
+              style: titleStyle(18)),
         ),
       ]),
-      const SizedBox(height: 6),
-      Text(s.ar ? m.useAr : m.useEn, style: TextStyle(color: p.text2)),
-      const Divider(height: 24),
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(children: [
-          SizedBox(
-              width: 110,
-              child: Text(s.t('الصيغة', 'Formula'), style: captionStyle(13))),
-          Flexible(child: Pill.formula(m.formula)),
-        ]),
-      ),
-      _kv(s.t('رقم الدفعة', 'Batch'), m.batch),
-      _kv(s.t('تاريخ الانتهاء', 'Expiry'),
-          '${d.year}/${d.month.toString().padLeft(2, '0')}/${d.day.toString().padLeft(2, '0')}'),
-      _kv('QR', m.payload),
-      if (isExpert) ...[
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          onPressed: () => showAddLogSheet(
-            context,
-            s,
-            materials: '${m.en} (${s.t('دفعة', 'Batch')} ${m.batch})',
-          ),
-          icon: const Icon(Icons.note_add),
-          label: Text(s.t('إنشاء تقرير ترميم تلقائي', 'Auto-fill restoration report')),
-        ),
+      if (r.unclearReason.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Text(r.unclearReason, style: bodyStyle(14.5)),
       ],
+      const SizedBox(height: 10),
+      Text(
+          s.t('نصائح: صوّر في ضوء النهار دون فلاش، اقترب حتى يملأ السطح المتضرر الإطار، وثبّت الهاتف لتجنّب الاهتزاز.',
+              'Tips: shoot in daylight without flash, get close so the damaged surface fills the frame, and hold steady.'),
+          style: captionStyle(13.5).copyWith(height: 1.6)),
+      const SizedBox(height: 12),
+      OutlinedButton.icon(
+        onPressed: _reset,
+        icon: const Icon(Icons.photo_camera_outlined),
+        label: Text(s.t('صورة جديدة', 'New photo')),
+      ),
     ]);
   }
 
-  Widget _diagnosisResult(Pal p, bool isExpert) {
-    final f = finding!;
-    return _card(p, [
-      Text(s.ar ? f.ar : f.en,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-      const SizedBox(height: 12),
-      Text(s.t('شدة الضرر', 'Damage severity')),
-      const SizedBox(height: 6),
-      ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: LinearProgressIndicator(
-          value: f.severity,
-          minHeight: 10,
-          color: f.severity > 0.8
-              ? const Color(0xFFD64535)
-              : (f.severity > 0.6 ? const Color(0xFFD9772F) : p.accent),
-          backgroundColor: p.line,
+  Widget _section(String title, IconData icon, Color color) => Padding(
+        padding: const EdgeInsets.only(top: 16, bottom: 6),
+        child: Row(children: [
+          Icon(icon, size: 19, color: color),
+          const SizedBox(width: 8),
+          Text(title, style: titleStyle(16).copyWith(color: color)),
+        ]),
+      );
+
+  Widget _reportCard(DiagnosisReport r, bool isExpert) {
+    final sc = _sevColor(r.severity);
+    return _card([
+      Row(children: [
+        Expanded(child: Text(s.t('تقرير الحالة', 'Condition report'), style: titleStyle(20))),
+        Chip(
+          label: Text(_sevLabel(r.severity),
+              style: buttonStyle(13).copyWith(color: sc)),
+          side: BorderSide(color: sc),
         ),
-      ),
-      const SizedBox(height: 14),
-      Text(s.t('التوصية', 'Recommended treatment'),
-          style: TextStyle(fontWeight: FontWeight.w800, color: inkGold)),
-      const SizedBox(height: 4),
-      Text(s.ar ? f.recAr : f.recEn, style: const TextStyle(height: 1.7)),
+      ]),
+      Text(
+          s
+              .t('درجة الثقة: {c}', 'Confidence: {c}')
+              .replaceAll('{c}', _pct(r.confidence)),
+          style: captionStyle(12.5)),
+      if (r.summary.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        Text(r.summary, style: bodyStyle(14.5).copyWith(height: 1.7)),
+      ],
+      _section(s.t('المادة المرجّحة', 'Likely material'), Icons.category_outlined, inkGold),
+      Text(
+          r.material.isEmpty
+              ? s.t('غير محددة', 'Undetermined')
+              : '${r.material}  ·  ${_pct(r.materialConfidence)}',
+          style: bodyStyle(15)),
+      _section(s.t('الأضرار المرصودة', 'Observed damage'), Icons.report_gmailerrorred,
+          inkGold),
+      if (r.damages.isEmpty)
+        Text(s.t('لم تُرصد أضرار واضحة في الصورة.', 'No clear damage visible.'),
+            style: bodyStyle(14.5))
+      else
+        for (final d in r.damages)
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: _sevColor(d.severity).withValues(alpha: 0.6)),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(
+                  child: Text(d.label.isEmpty ? _damageType(d.type) : d.label,
+                      style: titleStyle(15)),
+                ),
+                Text(_sevLabel(d.severity),
+                    style: buttonStyle(12.5).copyWith(color: _sevColor(d.severity))),
+              ]),
+              const SizedBox(height: 4),
+              Text(
+                  '${_damageType(d.type)}'
+                  '${d.location.isEmpty ? '' : ' · ${d.location}'}'
+                  ' · ${s.t('ثقة', 'confidence')} ${_pct(d.confidence)}',
+                  style: captionStyle(12.5)),
+            ]),
+          ),
+      if (r.firstAid.isNotEmpty) ...[
+        _section(s.t('إسعاف أولي مقترح', 'Suggested first aid'), Icons.healing_outlined,
+            const Color(0xFF4E9A5C)),
+        for (final t in r.firstAid) _bullet(t, Icons.check_rounded, const Color(0xFF4E9A5C)),
+      ],
+      if (r.avoid.isNotEmpty) ...[
+        _section(s.t('تجنّب', 'Avoid'), Icons.block, const Color(0xFFD64535)),
+        for (final t in r.avoid) _bullet(t, Icons.close_rounded, const Color(0xFFD64535)),
+      ],
       if (isExpert) ...[
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         FilledButton.icon(
           onPressed: () => showAddLogSheet(
             context,
             s,
-            materials: f.chemicals,
-            report: '${s.ar ? f.ar : f.en} — ${s.ar ? f.recAr : f.recEn}',
+            materials: r.material,
+            report: [
+              r.summary,
+              for (final d in r.damages)
+                '- ${d.label.isEmpty ? _damageType(d.type) : d.label} (${_sevLabel(d.severity)})',
+              if (r.firstAid.isNotEmpty) s.t('الإسعاف الأولي:', 'First aid:'),
+              for (final t in r.firstAid) '- $t',
+            ].where((x) => x.isNotEmpty).join('\n'),
           ),
           icon: const Icon(Icons.note_add),
           label: Text(s.t('إنشاء تقرير من التشخيص', 'Create report from diagnosis')),
@@ -4667,11 +4702,34 @@ class _ScannerTabState extends State<ScannerTab>
     ]);
   }
 
-  Widget _kv(String k, String v) => Padding(
+  Widget _bullet(String t, IconData icon, Color c) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(children: [
-          SizedBox(width: 110, child: Text(k, style: TextStyle(color: Pal.of(context).text2))),
-          Expanded(child: Text(v, style: const TextStyle(fontWeight: FontWeight.w600))),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Icon(icon, size: 17, color: c),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: Text(t, style: bodyStyle(14.5).copyWith(height: 1.6))),
+        ]),
+      );
+
+  Widget _disclaimer() => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: kGold.withValues(alpha: 0.08),
+          border: Border.all(color: kGold.withValues(alpha: 0.3)),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Icons.info_outline, size: 18, color: inkGold),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+                s.t('تنبيه: هذا التقرير استرشادي فقط، ينتجه الذكاء الاصطناعي من صورة واحدة، ولا يغني عن فحص مرمّم مختص. لا تُجرِ أي معالجة كيميائية أو تدخل غير قابل للعكس قبل استشارة خبير.',
+                    'Notice: this report is advisory only, generated by AI from a single photo, and does not replace inspection by a qualified conservator. Do not apply chemical or irreversible treatments without expert advice.'),
+                style: captionStyle(12.5).copyWith(height: 1.6)),
+          ),
         ]),
       );
 }

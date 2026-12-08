@@ -1,0 +1,94 @@
+import 'package:erth_project/main.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('DiagnosisReport.fromJson', () {
+    test('parses a full report', () {
+      final r = DiagnosisReport.fromJson({
+        'status': 'ok',
+        'material': {'name': 'Limestone', 'confidence': 0.8},
+        'damages': [
+          {'type': 'salt', 'label': 'Efflorescence', 'location': 'base',
+            'severity': 'critical', 'confidence': 0.7},
+        ],
+        'overall_severity': 'critical',
+        'overall_confidence': 0.75,
+        'summary': 'Salt damage at the base.',
+        'first_aid': ['Document it'],
+        'avoid': ['Do not wet it'],
+      });
+      expect(r.usable, isTrue);
+      expect(r.material, 'Limestone');
+      expect(r.damages.single.severity, DiagSeverity.critical);
+      expect(r.severity, DiagSeverity.critical);
+      expect(r.firstAid, ['Document it']);
+    });
+
+    test('tolerates junk and clamps confidence', () {
+      final r = DiagnosisReport.fromJson({
+        'status': 'unclear',
+        'overall_confidence': 7,
+        'damages': 'nope',
+        'first_aid': [1, '', 'ok'],
+      });
+      expect(r.usable, isFalse);
+      expect(r.confidence, 1.0);
+      expect(r.damages, isEmpty);
+      expect(r.firstAid, ['ok']);
+      expect(r.severity, DiagSeverity.medium);
+    });
+  });
+
+  group('Wisdom of the day', () {
+    test('has 60+ short quotes', () {
+      expect(kWisdom.length, greaterThanOrEqualTo(60));
+      for (final w in kWisdom) {
+        expect(w.ar.split(RegExp(r'\s+')).length, lessThanOrEqualTo(25), reason: w.ar);
+        expect(w.en.split(RegExp(r'\s+')).length, lessThanOrEqualTo(25), reason: w.en);
+      }
+    });
+
+    test('index is cached for the day', () async {
+      final now = DateTime.now();
+      SharedPreferences.setMockInitialValues({
+        'wisdomDate': '${now.year}-${now.month}-${now.day}',
+        'wisdomIdx': 3,
+      });
+      expect(await todayWisdomIndex(), 3);
+    });
+
+    test('new day recomputes and stores the index', () async {
+      SharedPreferences.setMockInitialValues({'wisdomDate': '1999-1-1', 'wisdomIdx': 3});
+      final i = await todayWisdomIndex();
+      expect(i, inInclusiveRange(0, kWisdom.length - 1));
+      final p = await SharedPreferences.getInstance();
+      expect(p.getInt('wisdomIdx'), i);
+    });
+  });
+
+  test('discovery flows have 10+ questions with valid answers', () {
+    for (final f in kDiscoveryFlows) {
+      expect(f.questions.length, greaterThanOrEqualTo(10), reason: f.id);
+      for (final q in f.questions) {
+        if (q.answer != null) {
+          expect(q.answer, inInclusiveRange(0, q.options.length - 1));
+        } else {
+          expect(q.options.length, ExplorerTrait.values.length);
+        }
+      }
+    }
+  });
+
+  test('guide opens via the nav tab with a pending question', () async {
+    SharedPreferences.setMockInitialValues({});
+    final s = AppState();
+    await s.loadPrefs();
+    s.openGuide('hello');
+    expect(s.tab, s.guideTab);
+    expect(s.takeGuideQuestion(), 'hello');
+    expect(s.takeGuideQuestion(), isNull);
+  });
+}
