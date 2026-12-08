@@ -451,7 +451,7 @@ class _SiteEditorState extends State<SiteEditor> {
   late final _storyEn = TextEditingController(text: e?.storyEn);
   late final _cover = TextEditingController(text: e?.image);
   final _newPhoto = TextEditingController();
-  late String category = e?.category ?? 'آثار رومانية';
+  late String category = e?.category ?? 'مواقع رومانية';
   late bool unesco = e?.unesco ?? false;
   late Preservation status = e?.status ?? Preservation.good;
   late final List<String> gallery = [...?e?.extraPhotos];

@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'data/daily_heritage.dart';
 import 'pwa/pwa.dart';
+import 'youtube/youtube_player.dart';
 
 part 'admin.dart';
 part 'guides.dart';
@@ -23,6 +24,8 @@ part 'heritage_stories.dart';
 part 'legal.dart';
 part 'spotlight.dart';
 part 'forum.dart';
+part 'wisdom.dart';
+part 'heritage_catalog.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ERT — Libyan heritage platform. Single file, no router.
@@ -844,7 +847,7 @@ class HeritageSite {
   /// [base] supplies the icon for built-in sites (icons can't be serialised
   /// without breaking release-mode icon tree shaking).
   static HeritageSite fromJson(Map<String, dynamic> j, {HeritageSite? base}) {
-    final cat = '${j['category'] ?? base?.category ?? 'آثار رومانية'}';
+    final cat = normalizeCategory('${j['category'] ?? base?.category ?? 'مواقع رومانية'}', base: base);
     return HeritageSite(
       id: '${j['id']}',
       nameAr: '${j['nameAr'] ?? ''}',
@@ -874,6 +877,7 @@ class HeritageSite {
 
   List<(String, String, String)> get videos =>
       kVideos[id] ??
+      kVideosExtra[id] ??
       [
         (
           'جولة وثائقية: $nameAr',
@@ -886,32 +890,34 @@ class HeritageSite {
 const kAll = 'الكل';
 const kCategoryEn = {
   'الكل': 'All',
-  'آثار رومانية': 'Roman ruins',
-  'آثار إغريقية': 'Greek ruins',
-  'نقوش صخرية': 'Rock art',
-  'مدن قديمة': 'Ancient towns',
-  'قلاع إسلامية': 'Islamic forts',
-  'واحات طبيعية': 'Natural oases',
-  'تحف فنية': 'Masterpieces',
-  'شخصيات تاريخية': 'Historical figures',
-  'تحف أثرية': 'Archaeological treasures',
-  'مخطوطات نادرة': 'Rare manuscripts',
-  'ما قبل التاريخ': 'Prehistoric',
+  'مواقع رومانية': 'Roman sites',
+  'مواقع إغريقية': 'Greek sites',
+  'مواقع إسلامية وعثمانية': 'Islamic & Ottoman sites',
+  'مواقع أمازيغية وغرامنت وفن صخري': 'Amazigh, Garamantian & rock-art sites',
+  'مواقع طبيعية ومتاحف': 'Nature & museums',
+  'المنحوتات والتماثيل': 'Sculpture & statues',
+  'الفسيفساء': 'Mosaics',
+  'العملات والنقوش': 'Coins & inscriptions',
+  'الفخار والحلي والأدوات': 'Pottery, jewellery & tools',
+  'الفن الصخري': 'Rock art',
+  'الدفن والجنائز': 'Funerary',
+  'تحف إسلامية وتراثية': 'Islamic & folk heritage',
 };
-final kCategories = kCategoryEn.keys.toList();
+final kCategories = [kAll, ...kSiteCats, ...kArtifactCats];
 
 IconData categoryIcon(String category) => switch (category) {
-      'آثار رومانية' => Icons.account_balance,
-      'آثار إغريقية' => Icons.temple_hindu,
-      'نقوش صخرية' => Icons.landscape,
-      'مدن قديمة' => Icons.location_city,
-      'قلاع إسلامية' => Icons.fort,
-      'واحات طبيعية' => Icons.water,
-      'تحف فنية' => Icons.palette,
-      'شخصيات تاريخية' => Icons.person,
-      'تحف أثرية' => Icons.diamond_outlined,
-      'مخطوطات نادرة' => Icons.menu_book,
-      'ما قبل التاريخ' => Icons.terrain,
+      'مواقع رومانية' => Icons.account_balance,
+      'مواقع إغريقية' => Icons.temple_hindu,
+      'مواقع إسلامية وعثمانية' => Icons.mosque,
+      'مواقع أمازيغية وغرامنت وفن صخري' => Icons.fort,
+      'مواقع طبيعية ومتاحف' => Icons.water,
+      'المنحوتات والتماثيل' => Icons.palette,
+      'الفسيفساء' => Icons.grid_view,
+      'العملات والنقوش' => Icons.paid_outlined,
+      'الفخار والحلي والأدوات' => Icons.diamond_outlined,
+      'الفن الصخري' => Icons.landscape,
+      'الدفن والجنائز' => Icons.account_balance_outlined,
+      'تحف إسلامية وتراثية' => Icons.menu_book,
       _ => Icons.museum_outlined,
     };
 
@@ -964,7 +970,7 @@ const kQuiz = <(String, List<String>)>[
 const kSites = <HeritageSite>[
   HeritageSite(
     id: 'leptis', nameAr: 'لبدة الكبرى', nameEn: 'Leptis Magna',
-    regionAr: 'الخمس', regionEn: 'Khoms', category: 'آثار رومانية',
+    regionAr: 'الخمس', regionEn: 'Khoms', category: 'مواقع رومانية',
     eraAr: 'القرن 7 ق.م – القرن 4 م', eraEn: '7th c. BC – 4th c. AD',
     unesco: true, lat: 32.6366, lon: 14.2929,
     status: Preservation.underTreatment, icon: Icons.account_balance,
@@ -979,7 +985,7 @@ const kSites = <HeritageSite>[
   ),
   HeritageSite(
     id: 'cyrene', nameAr: 'شحات - قورينا', nameEn: 'Cyrene',
-    regionAr: 'الجبل الأخضر', regionEn: 'Green Mountain', category: 'آثار إغريقية',
+    regionAr: 'الجبل الأخضر', regionEn: 'Green Mountain', category: 'مواقع إغريقية',
     eraAr: 'القرن 7 ق.م – القرن 4 م', eraEn: '7th c. BC – 4th c. AD',
     unesco: true, lat: 32.8206, lon: 21.8569,
     status: Preservation.needsCare, icon: Icons.temple_hindu,
@@ -994,7 +1000,7 @@ const kSites = <HeritageSite>[
   ),
   HeritageSite(
     id: 'sabratha', nameAr: 'صبراتة', nameEn: 'Sabratha',
-    regionAr: 'صبراتة', regionEn: 'Sabratha', category: 'آثار رومانية',
+    regionAr: 'صبراتة', regionEn: 'Sabratha', category: 'مواقع رومانية',
     eraAr: 'القرن 6 ق.م – القرن 4 م', eraEn: '6th c. BC – 4th c. AD',
     unesco: true, lat: 32.8055, lon: 12.4842,
     status: Preservation.good, icon: Icons.theater_comedy,
@@ -1009,7 +1015,7 @@ const kSites = <HeritageSite>[
   ),
   HeritageSite(
     id: 'acacus', nameAr: 'تادرارت أكاكوس', nameEn: 'Tadrart Acacus',
-    regionAr: 'غات', regionEn: 'Ghat', category: 'نقوش صخرية',
+    regionAr: 'غات', regionEn: 'Ghat', category: 'مواقع أمازيغية وغرامنت وفن صخري',
     eraAr: '12000 ق.م – 100 م', eraEn: '12,000 BC – 100 AD',
     unesco: true, lat: 24.8000, lon: 10.5000,
     status: Preservation.critical, icon: Icons.landscape,
@@ -1024,7 +1030,7 @@ const kSites = <HeritageSite>[
   ),
   HeritageSite(
     id: 'ghadames', nameAr: 'غدامس القديمة', nameEn: 'Old Town of Ghadames',
-    regionAr: 'غدامس', regionEn: 'Ghadames', category: 'مدن قديمة',
+    regionAr: 'غدامس', regionEn: 'Ghadames', category: 'مواقع إسلامية وعثمانية',
     eraAr: 'العصر الروماني – اليوم', eraEn: 'Roman era – present',
     unesco: true, lat: 30.1333, lon: 9.5000,
     status: Preservation.needsCare, icon: Icons.holiday_village,
@@ -1039,7 +1045,7 @@ const kSites = <HeritageSite>[
   ),
   HeritageSite(
     id: 'redcastle', nameAr: 'السرايا الحمراء', nameEn: 'Red Castle of Tripoli',
-    regionAr: 'طرابلس', regionEn: 'Tripoli', category: 'قلاع إسلامية',
+    regionAr: 'طرابلس', regionEn: 'Tripoli', category: 'مواقع إسلامية وعثمانية',
     eraAr: 'العصور القديمة – العثماني', eraEn: 'Antiquity – Ottoman',
     unesco: false, lat: 32.8997, lon: 13.1850,
     status: Preservation.underTreatment, icon: Icons.fort,
@@ -1054,7 +1060,7 @@ const kSites = <HeritageSite>[
   ),
   HeritageSite(
     id: 'marcus', nameAr: 'قوس ماركوس أوريليوس', nameEn: 'Arch of Marcus Aurelius',
-    regionAr: 'طرابلس', regionEn: 'Tripoli', category: 'آثار رومانية',
+    regionAr: 'طرابلس', regionEn: 'Tripoli', category: 'مواقع رومانية',
     eraAr: 'القرن 2 م', eraEn: '2nd c. AD',
     unesco: false, lat: 32.8996, lon: 13.1751,
     status: Preservation.good, icon: Icons.account_balance_outlined,
@@ -1069,7 +1075,7 @@ const kSites = <HeritageSite>[
   ),
   HeritageSite(
     id: 'ptolemais', nameAr: 'طلميثة - بطوليمايس', nameEn: 'Ptolemais',
-    regionAr: 'المرج', regionEn: 'Al Marj', category: 'آثار إغريقية',
+    regionAr: 'المرج', regionEn: 'Al Marj', category: 'مواقع إغريقية',
     eraAr: 'القرن 3 ق.م – العصر البيزنطي', eraEn: '3rd c. BC – Byzantine',
     unesco: false, lat: 32.7078, lon: 20.9467,
     status: Preservation.needsCare, icon: Icons.view_column,
@@ -1084,7 +1090,7 @@ const kSites = <HeritageSite>[
   ),
   HeritageSite(
     id: 'apollonia', nameAr: 'أبولونيا', nameEn: 'Apollonia',
-    regionAr: 'سوسة', regionEn: 'Susa', category: 'آثار إغريقية',
+    regionAr: 'سوسة', regionEn: 'Susa', category: 'مواقع إغريقية',
     eraAr: 'القرن 7 ق.م – العصر البيزنطي', eraEn: '7th c. BC – Byzantine',
     unesco: false, lat: 32.9000, lon: 21.9689,
     status: Preservation.critical, icon: Icons.sailing,
@@ -1099,7 +1105,7 @@ const kSites = <HeritageSite>[
   ),
   HeritageSite(
     id: 'qasralhaj', nameAr: 'قصر الحاج', nameEn: 'Qasr al-Haj',
-    regionAr: 'الجبل الغربي', regionEn: 'Nafusa Mountains', category: 'مدن قديمة',
+    regionAr: 'الجبل الغربي', regionEn: 'Nafusa Mountains', category: 'مواقع أمازيغية وغرامنت وفن صخري',
     eraAr: 'القرن 13 م تقريبًا', eraEn: 'c. 13th c. AD',
     unesco: false, lat: 31.9167, lon: 12.1167,
     status: Preservation.needsCare, icon: Icons.warehouse,
@@ -1114,7 +1120,7 @@ const kSites = <HeritageSite>[
   ),
   HeritageSite(
     id: 'garama', nameAr: 'جرمة الأثرية', nameEn: 'Garama',
-    regionAr: 'فزان', regionEn: 'Fezzan', category: 'مدن قديمة',
+    regionAr: 'فزان', regionEn: 'Fezzan', category: 'مواقع أمازيغية وغرامنت وفن صخري',
     eraAr: 'القرن 1 ق.م – القرن 7 م', eraEn: '1st c. BC – 7th c. AD',
     unesco: false, lat: 26.5400, lon: 12.7300,
     status: Preservation.needsCare, icon: Icons.account_balance,
@@ -1129,7 +1135,7 @@ const kSites = <HeritageSite>[
   ),
   HeritageSite(
     id: 'silin', nameAr: 'فيلا سيلين', nameEn: 'Villa Silin',
-    regionAr: 'الخمس', regionEn: 'Khoms', category: 'آثار رومانية',
+    regionAr: 'الخمس', regionEn: 'Khoms', category: 'مواقع رومانية',
     eraAr: 'القرن 1–2 م', eraEn: '1st–2nd c. AD',
     unesco: false, lat: 32.5500, lon: 14.4500,
     status: Preservation.underTreatment, icon: Icons.grid_view,
@@ -1144,7 +1150,7 @@ const kSites = <HeritageSite>[
   ),
   HeritageSite(
     id: 'gaberoun', nameAr: 'بحيرات قبرعون', nameEn: 'Gaberoun Oasis',
-    regionAr: 'صحراء أوباري', regionEn: 'Ubari Desert', category: 'واحات طبيعية',
+    regionAr: 'صحراء أوباري', regionEn: 'Ubari Desert', category: 'مواقع طبيعية ومتاحف',
     eraAr: 'طبيعي', eraEn: 'Natural',
     unesco: false, lat: 26.5800, lon: 12.7700,
     status: Preservation.good, icon: Icons.water,
@@ -1159,7 +1165,7 @@ const kSites = <HeritageSite>[
   ),
   HeritageSite(
     id: 'waw', nameAr: 'واو الناموس', nameEn: 'Waw an Namus',
-    regionAr: 'فزان', regionEn: 'Fezzan', category: 'واحات طبيعية',
+    regionAr: 'فزان', regionEn: 'Fezzan', category: 'مواقع طبيعية ومتاحف',
     eraAr: 'طبيعي - بركاني', eraEn: 'Natural – volcanic',
     unesco: false, lat: 24.9500, lon: 17.7500,
     status: Preservation.good, icon: Icons.volcano,
@@ -1175,7 +1181,7 @@ const kSites = <HeritageSite>[
   HeritageSite(
     id: 'medusa', nameAr: 'رأس ميدوسا الرخامية', nameEn: 'Medusa of Leptis Magna',
     regionAr: 'متحف السراي الحمراء - طرابلس', regionEn: 'Red Castle Museum, Tripoli',
-    category: 'تحف فنية',
+    category: 'المنحوتات والتماثيل',
     eraAr: 'العصر الروماني - القرن 2–3 م', eraEn: 'Roman era – 2nd–3rd c. AD',
     unesco: false, lat: 32.8987, lon: 13.1808,
     status: Preservation.good, icon: Icons.face_retouching_natural,
@@ -1191,7 +1197,7 @@ const kSites = <HeritageSite>[
   HeritageSite(
     id: 'severus', nameAr: 'تمثال سيبتيموس سيفيروس', nameEn: 'Septimius Severus',
     regionAr: 'لبدة الكبرى', regionEn: 'Leptis Magna',
-    category: 'شخصيات تاريخية',
+    category: 'المنحوتات والتماثيل',
     eraAr: '145 – 211 م', eraEn: '145 – 211 AD',
     unesco: true, lat: 32.6366, lon: 14.2929,
     status: Preservation.underTreatment, icon: Icons.military_tech,
@@ -1207,7 +1213,7 @@ const kSites = <HeritageSite>[
   HeritageSite(
     id: 'zliten', nameAr: 'لوحة فسيفساء الصيد (زليتن)', nameEn: 'Zliten Hunting Mosaic',
     regionAr: 'فيلا سيلين - الخمس', regionEn: 'Villa Silin, Khoms',
-    category: 'تحف أثرية',
+    category: 'الفسيفساء',
     eraAr: 'القرن 1–2 م', eraEn: '1st–2nd c. AD',
     unesco: false, lat: 32.5500, lon: 14.4500,
     status: Preservation.underTreatment, icon: Icons.grid_view,
@@ -1223,7 +1229,7 @@ const kSites = <HeritageSite>[
   HeritageSite(
     id: 'ghadames_ms', nameAr: 'مخطوطات غدامس التاريخية', nameEn: 'Ghadames Manuscripts',
     regionAr: 'مدينة غدامس القديمة', regionEn: 'Old Town of Ghadames',
-    category: 'مخطوطات نادرة',
+    category: 'تحف إسلامية وتراثية',
     eraAr: 'القرون الوسطى – العصر الحديث', eraEn: 'Medieval – modern era',
     unesco: true, lat: 30.1337, lon: 9.5000,
     status: Preservation.critical, icon: Icons.menu_book,
@@ -1239,7 +1245,7 @@ const kSites = <HeritageSite>[
   HeritageSite(
     id: 'apollo_cyrene', nameAr: 'تماثيل أبولون وكاهنات قورينا', nameEn: 'Apollo & Priestesses of Cyrene',
     regionAr: 'شحات (قورينا)', regionEn: 'Shahhat (Cyrene)',
-    category: 'آثار إغريقية',
+    category: 'المنحوتات والتماثيل',
     eraAr: 'القرن 2 م (نسخ رومانية عن أصول هلنستية)', eraEn: '2nd c. AD (Roman copies of Hellenistic originals)',
     unesco: true, lat: 32.8230, lon: 21.8600,
     status: Preservation.needsCare, icon: Icons.temple_hindu,
@@ -1252,6 +1258,7 @@ const kSites = <HeritageSite>[
       ('القرن 19', 'نقل تماثيل من قورينا إلى المتحف البريطاني', 'Statues taken from Cyrene to the British Museum'),
     ],
   ),
+  ...kSitesExtra,
 ];
 
 // Extra high-resolution photos (Wikimedia Commons) per site id.
@@ -1311,47 +1318,47 @@ class NetPhoto extends StatelessWidget {
   }
 }
 
-// Documentary / tour video links. These are YouTube search pages (always valid);
-// the viewer picks the video. Sites without an entry fall back to a search.
+// Documentary / tour videos (embeddable YouTube watch links, played in-app).
+// Sites without an entry fall back to a YouTube search, opened externally.
 const kVideos = <String, List<(String, String, String)>>{
   'leptis': [
-    ('جولة في لبدة الكبرى', 'Leptis Magna tour', 'https://www.youtube.com/results?search_query=Leptis+Magna+Libya+documentary'),
-    ('وثائقي: لبدة الكبرى', 'Leptis Magna (Arabic)', 'https://www.youtube.com/results?search_query=%D9%84%D8%A8%D8%AF%D8%A9+%D8%A7%D9%84%D9%83%D8%A8%D8%B1%D9%89+%D9%88%D8%AB%D8%A7%D8%A6%D9%82%D9%8A'),
+    ('جولة في لبدة الكبرى', 'Leptis Magna tour', 'https://www.youtube.com/watch?v=uHxPAye2m5k'),
+    ('وثائقي: لبدة الكبرى', 'Leptis Magna (Arabic)', 'https://www.youtube.com/watch?v=lBlOPkRJ9f0'),
   ],
   'cyrene': [
-    ('جولة في قورينا (شحات)', 'Cyrene tour', 'https://www.youtube.com/results?search_query=Cyrene+Libya+ancient+city+documentary'),
-    ('وثائقي: شحات وقورينا', 'Shahhat & Cyrene (Arabic)', 'https://www.youtube.com/results?search_query=%D9%82%D9%88%D8%B1%D9%8A%D9%86%D8%A7+%D8%B4%D8%AD%D8%A7%D8%AA+%D9%88%D8%AB%D8%A7%D8%A6%D9%82%D9%8A'),
+    ('جولة في قورينا (شحات)', 'Cyrene tour', 'https://www.youtube.com/watch?v=pG7AmxcYJKo'),
+    ('وثائقي: شحات وقورينا', 'Shahhat & Cyrene (Arabic)', 'https://www.youtube.com/watch?v=I6e18qOmlZY'),
   ],
   'ghadames': [
-    ('جولة في غدامس القديمة', 'Ghadames old town tour', 'https://www.youtube.com/results?search_query=Ghadames+Libya+old+town+documentary'),
-    ('وثائقي: لؤلؤة الصحراء غدامس', 'Ghadames (Arabic)', 'https://www.youtube.com/results?search_query=%D8%BA%D8%AF%D8%A7%D9%85%D8%B3+%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9+%D8%A7%D9%84%D9%82%D8%AF%D9%8A%D9%85%D8%A9+%D9%88%D8%AB%D8%A7%D8%A6%D9%82%D9%8A'),
+    ('جولة في غدامس القديمة', 'Ghadames old town tour', 'https://www.youtube.com/watch?v=LCVldQzjyRY'),
+    ('وثائقي: لؤلؤة الصحراء غدامس', 'Ghadames (Arabic)', 'https://www.youtube.com/watch?v=Xsc3LFPmbGk'),
   ],
   'redcastle': [
-    ('جولة في متحف السراي الحمراء', 'Red Castle Museum tour', 'https://www.youtube.com/results?search_query=Red+Castle+Museum+Tripoli+Libya'),
-    ('وثائقي: السرايا الحمراء', 'Assaraya Alhamra (Arabic)', 'https://www.youtube.com/results?search_query=%D8%A7%D9%84%D8%B3%D8%B1%D8%A7%D9%8A%D8%A7+%D8%A7%D9%84%D8%AD%D9%85%D8%B1%D8%A7%D8%A1+%D8%B7%D8%B1%D8%A7%D8%A8%D9%84%D8%B3+%D9%88%D8%AB%D8%A7%D8%A6%D9%82%D9%8A'),
+    ('جولة في متحف السراي الحمراء', 'Red Castle Museum tour', 'https://www.youtube.com/watch?v=-FMEKqvd2p8'),
+    ('وثائقي: السرايا الحمراء', 'Assaraya Alhamra (Arabic)', 'https://www.youtube.com/watch?v=w8EYauDmRGk'),
   ],
   'medusa': [
-    ('ميدوسا ولبدة الكبرى', 'Medusa of Leptis Magna', 'https://www.youtube.com/results?search_query=Medusa+Leptis+Magna+Severan+Forum'),
-    ('جولة في متحف السراي الحمراء', 'Red Castle Museum tour', 'https://www.youtube.com/results?search_query=Red+Castle+Museum+Tripoli+Libya'),
+    ('ميدوسا ولبدة الكبرى', 'Medusa of Leptis Magna', 'https://www.youtube.com/watch?v=HG3pogncqBo'),
+    ('جولة في متحف السراي الحمراء', 'Red Castle Museum tour', 'https://www.youtube.com/watch?v=-FMEKqvd2p8'),
   ],
   'severus': [
-    ('سيبتيموس سيفيروس: الإمبراطور الليبي', 'Septimius Severus documentary', 'https://www.youtube.com/results?search_query=Septimius+Severus+emperor+documentary'),
-    ('جولة في لبدة الكبرى', 'Leptis Magna tour', 'https://www.youtube.com/results?search_query=Leptis+Magna+Libya+documentary'),
+    ('سيبتيموس سيفيروس: الإمبراطور الليبي', 'Septimius Severus documentary', 'https://www.youtube.com/watch?v=KrdDdAOG7S0'),
+    ('جولة في لبدة الكبرى', 'Leptis Magna tour', 'https://www.youtube.com/watch?v=uHxPAye2m5k'),
   ],
   'zliten': [
-    ('فسيفساء زليتن', 'Zliten mosaic', 'https://www.youtube.com/results?search_query=Zliten+mosaic+Libya'),
-    ('فيلا سيلين', 'Villa Silin', 'https://www.youtube.com/results?search_query=Villa+Silin+Libya+mosaics'),
+    ('فسيفساء زليتن', 'Zliten mosaic', 'https://www.youtube.com/watch?v=hzKQnJeszQo'),
+    ('فيلا سيلين', 'Villa Silin', 'https://www.youtube.com/watch?v=DQobxuEE68o'),
   ],
   'silin': [
-    ('فيلا سيلين', 'Villa Silin', 'https://www.youtube.com/results?search_query=Villa+Silin+Libya+mosaics'),
+    ('فيلا سيلين', 'Villa Silin', 'https://www.youtube.com/watch?v=DQobxuEE68o'),
   ],
   'ghadames_ms': [
-    ('مخطوطات غدامس', 'Ghadames manuscripts', 'https://www.youtube.com/results?search_query=%D9%85%D8%AE%D8%B7%D9%88%D8%B7%D8%A7%D8%AA+%D8%BA%D8%AF%D8%A7%D9%85%D8%B3'),
-    ('جولة في غدامس القديمة', 'Ghadames old town tour', 'https://www.youtube.com/results?search_query=Ghadames+Libya+old+town+documentary'),
+    ('مخطوطات غدامس', 'Ghadames manuscripts', 'https://www.youtube.com/watch?v=S99kbEEzKp0'),
+    ('جولة في غدامس القديمة', 'Ghadames old town tour', 'https://www.youtube.com/watch?v=LCVldQzjyRY'),
   ],
   'apollo_cyrene': [
-    ('معبد أبولو في قورينا', 'Temple of Apollo at Cyrene', 'https://www.youtube.com/results?search_query=Temple+of+Apollo+Cyrene+Libya'),
-    ('جولة في قورينا (شحات)', 'Cyrene tour', 'https://www.youtube.com/results?search_query=Cyrene+Libya+ancient+city+documentary'),
+    ('معبد أبولو في قورينا', 'Temple of Apollo at Cyrene', 'https://www.youtube.com/watch?v=wHUw9YMn1W4'),
+    ('جولة في قورينا (شحات)', 'Cyrene tour', 'https://www.youtube.com/watch?v=pG7AmxcYJKo'),
   ],
 };
 
@@ -1436,6 +1443,8 @@ class AppState extends ChangeNotifier {
   int tab = 0;
   String query = '';
   String category = kAll;
+  /// 0 = archaeological sites, 1 = archaeological artifacts.
+  int section = 0;
   String? notice;
 
   // Visitor heritage-interest quiz + itinerary
@@ -1524,11 +1533,10 @@ class AppState extends ChangeNotifier {
       tags.add('موصى به لزيارتك');
     }
     if (x.unesco) tags.add('موقع يونسكو');
-    if (const {'تحف فنية', 'تحف أثرية', 'شخصيات تاريخية', 'مخطوطات نادرة'}
-        .contains(x.category)) {
+    if (x.isArtifact) {
       tags.add('تحفة فنية');
     }
-    if (const {'واحات طبيعية', 'نقوش صخرية'}.contains(x.category)) {
+    if (const {'مواقع طبيعية ومتاحف', 'الفن الصخري'}.contains(x.category)) {
       tags.add('مناظر طبيعية');
     }
     if (tags.isEmpty) tags.add('موصى به لزيارتك');
@@ -2111,9 +2119,20 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setSection(int v) {
+    if (section == v) return;
+    section = v;
+    category = kAll;
+    notifyListeners();
+  }
+
+  int sectionCount(int sec) =>
+      sites.where((x) => x.isArtifact == (sec == 1)).length;
+
   List<HeritageSite> get filteredSites {
     final q = query.trim().toLowerCase();
     return sites.where((s) {
+      if (s.isArtifact != (section == 1)) return false;
       final okCat = category == kAll || s.category == category;
       final okQ = q.isEmpty ||
           s.nameAr.contains(q) ||
@@ -3289,7 +3308,7 @@ class _SiteCardState extends State<SiteCard> {
                           style: const TextStyle(
                               fontSize: 17, fontWeight: FontWeight.w800)),
                       const SizedBox(height: 2),
-                      Text(s.era(ar),
+                      Text('${s.civ(ar)} • ${s.era(ar)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(color: p.text2, fontSize: 12)),
@@ -3309,7 +3328,7 @@ class _SiteCardState extends State<SiteCard> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
-                              ar ? s.category : kCategoryEn[s.category]!,
+                              catLabel(s.category, ar),
                               style: TextStyle(fontSize: 11, color: inkGold)),
                         ),
                       ]),
@@ -3369,14 +3388,20 @@ void showSiteSheet(BuildContext context, AppState state, HeritageSite s,
                 avatar: Icon(Icons.place, size: 16, color: p.accent),
                 label: Text(s.region(ar)),
                 onPressed: () => openSiteInMaps(context, s, ar)),
-            Chip(label: Text(ar ? s.category : kCategoryEn[s.category]!)),
+            Chip(label: Text(catLabel(s.category, ar))),
             Chip(
                 avatar: Icon(Icons.schedule, size: 16, color: p.accent),
                 label: Text(s.era(ar))),
-            if (s.unesco && state.isExpertRole)
-              Chip(
-                  avatar: Icon(Icons.public, size: 16, color: p.accent),
-                  label: Text(ar ? 'تراث عالمي - اليونسكو' : L('UNESCO World Heritage'))),
+            Chip(
+                avatar: Icon(Icons.history_edu, size: 16, color: p.accent),
+                label: Text(s.civ(ar))),
+            Chip(
+                avatar: Icon(Icons.explore_outlined, size: 16, color: p.accent),
+                label: Text(s.zoneLabel(ar))),
+            Chip(
+                avatar: Icon(s.unesco ? Icons.public : Icons.flag_outlined,
+                    size: 16, color: p.accent),
+                label: Text(s.classification(ar))),
             ActionChip(
                 avatar: Icon(Icons.my_location, size: 16, color: p.accent),
                 label: Text(
@@ -3392,6 +3417,29 @@ void showSiteSheet(BuildContext context, AppState state, HeritageSite s,
               label: Text(ar ? 'الموقع' : 'Location'),
             ),
           ),
+          if (s.zone == 1) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: p.accent.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: p.accent.withValues(alpha: 0.25)),
+              ),
+              child: Row(children: [
+                Icon(Icons.info_outline, size: 18, color: p.accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    ar
+                        ? 'ملاحظة: يُرجى التحقق محليًا من حالة الطرق وإمكانية الزيارة قبل السفر إلى مواقع الجنوب الليبي.'
+                        : 'Note: please check road conditions and access locally before travelling to sites in southern Libya.',
+                    style: TextStyle(fontSize: 12.5, height: 1.6, color: p.text2),
+                  ),
+                ),
+              ]),
+            ),
+          ],
           const SizedBox(height: 16),
           _GalleryStrip(site: s, ar: ar),
           const SizedBox(height: 16),
@@ -3723,14 +3771,6 @@ class _VideoSection extends StatelessWidget {
   final bool ar;
   const _VideoSection({required this.site, required this.ar});
 
-  Future<void> _open(BuildContext context, String url) async {
-    final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(ar ? 'تعذر فتح الرابط' : 'Could not open the link')));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final p = Pal.of(context);
@@ -3751,7 +3791,7 @@ class _VideoSection extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
-              onTap: () => _open(context, v.$3),
+              onTap: () => openYouTube(context, v.$3, ar: ar, title: ar ? v.$1 : v.$2),
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -3781,7 +3821,12 @@ class _VideoSection extends StatelessWidget {
                               style: TextStyle(color: p.text2, fontSize: 12)),
                         ]),
                   ),
-                  Icon(Icons.open_in_new, size: 18, color: p.text2),
+                  Icon(
+                      youTubeVideoId(v.$3) != null
+                          ? Icons.play_circle_outline
+                          : Icons.open_in_new,
+                      size: 18,
+                      color: p.text2),
                 ]),
               ),
             ),
@@ -3838,6 +3883,7 @@ class HomeTab extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         DailySpotlightCard(state: s),
+        WisdomCard(state: s),
         if (s.maintenanceNotice)
           _NoticeBanner(
               icon: Icons.construction,
@@ -4181,13 +4227,49 @@ class SitesTab extends StatelessWidget {
     final s = state;
     final p = Pal.of(context);
     final sites = s.filteredSites;
+    final art = s.section == 1;
+    final cats = [kAll, ...(art ? kArtifactCats : kSiteCats)];
     return Column(children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+        child: SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<int>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                  value: 0,
+                  icon: const Icon(Icons.account_balance),
+                  label: Text(
+                      '${s.t('المواقع الأثرية', 'Sites')} (${s.sectionCount(0)})')),
+              ButtonSegment(
+                  value: 1,
+                  icon: const Icon(Icons.diamond_outlined),
+                  label: Text(
+                      '${s.t('القطع الأثرية', 'Artifacts')} (${s.sectionCount(1)})')),
+            ],
+            selected: {s.section},
+            onSelectionChanged: (v) => s.setSection(v.first),
+            style: ButtonStyle(
+              backgroundColor: WidgetStateProperty.resolveWith((st) =>
+                  st.contains(WidgetState.selected) ? p.primary : p.card),
+              foregroundColor: WidgetStateProperty.resolveWith((st) =>
+                  st.contains(WidgetState.selected) ? Colors.white : p.text),
+              side: WidgetStatePropertyAll(BorderSide(color: p.accent)),
+              textStyle: const WidgetStatePropertyAll(
+                  TextStyle(fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
         child: TextField(
           onChanged: s.setQuery,
           decoration: InputDecoration(
-            hintText: s.t('ابحث عن موقع أثري...', 'Search heritage sites...'),
+            hintText: art
+                ? s.t('ابحث عن قطعة أثرية...', 'Search artifacts...')
+                : s.t('ابحث عن موقع أثري...', 'Search heritage sites...'),
             prefixIcon: const Icon(Icons.search),
           ),
         ),
@@ -4197,10 +4279,10 @@ class SitesTab extends StatelessWidget {
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          itemCount: kCategories.length,
+          itemCount: cats.length,
           separatorBuilder: (_, __) => const SizedBox(width: 8),
           itemBuilder: (_, i) {
-            final c = kCategories[i];
+            final c = cats[i];
             final on = s.category == c;
             return ChoiceChip(
               label: Text(s.ar ? c : kCategoryEn[c]!),
@@ -4221,7 +4303,7 @@ class SitesTab extends StatelessWidget {
       Expanded(
         child: sites.isEmpty
             ? Center(
-                child: Text(s.t('لا توجد مواقع مطابقة', 'No matching sites'),
+                child: Text(art ? s.t('لا توجد قطع مطابقة', 'No matching artifacts') : s.t('لا توجد مواقع مطابقة', 'No matching sites'),
                     style: TextStyle(color: p.text2)))
             : LayoutBuilder(builder: (context, c) {
                 final cols = c.maxWidth > 900 ? 3 : (c.maxWidth > 560 ? 2 : 1);
@@ -4236,7 +4318,7 @@ class SitesTab extends StatelessWidget {
                   ),
                   itemCount: sites.length,
                   itemBuilder: (_, i) => StaggerIn(
-                      key: ValueKey('${s.category}-${sites[i].id}'),
+                      key: ValueKey('${s.section}-${s.category}-${sites[i].id}'),
                       index: i,
                       child: SiteCard(site: sites[i], state: s, scope: 'e')),
                 );

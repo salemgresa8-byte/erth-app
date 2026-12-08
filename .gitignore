@@ -16,3 +16,6 @@ pubspec.lock.bak
 .idea/
 .vscode/
 local.properties
+
+.vercel
+.env*
