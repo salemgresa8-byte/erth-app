@@ -1488,4 +1488,100 @@ const kPhotoSet = <String, List<(String, String, String)>>{
       'Engraving of an antelope'
     ),
   ],
+  // ── Batch 5: verified Wikimedia Commons ──
+  'acacus_giraffes': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Libya_4870_Pictograms_Tadrart_Acacus_Luca_Galuzzi_2007.jpg/960px-Libya_4870_Pictograms_Tadrart_Acacus_Luca_Galuzzi_2007.jpg',
+      'رسوم ملونة على جدار ملجأ صخري في أكاكوس',
+      'Painted figures on a rock-shelter wall in the Acacus'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Libya_5041_Petroglyphs_Tadrart_Acacus_Luca_Galuzzi_2007.jpg/960px-Libya_5041_Petroglyphs_Tadrart_Acacus_Luca_Galuzzi_2007.jpg',
+      'نقوش صخرية لحيوانات في أكاكوس',
+      'Animal engravings in the Acacus'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Rock-Art_Sites_of_Tadrart_Acacus-109792.jpg/960px-Rock-Art_Sites_of_Tadrart_Acacus-109792.jpg',
+      'موقع فن صخري في تادرارت أكاكوس',
+      'A rock-art site in the Tadrart Acacus'
+    ),
+  ],
+  'acacus_chariots': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Libya_4924_Pictograms_Tadrart_Acacus_Luca_Galuzzi_2007.jpg/960px-Libya_4924_Pictograms_Tadrart_Acacus_Luca_Galuzzi_2007.jpg',
+      'رسوم صخرية في أكاكوس',
+      'Rock paintings in the Acacus'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Libya_5041_Petroglyphs_Tadrart_Acacus_Luca_Galuzzi_2007.jpg/960px-Libya_5041_Petroglyphs_Tadrart_Acacus_Luca_Galuzzi_2007.jpg',
+      'نقوش صخرية في أكاكوس',
+      'Rock engravings in the Acacus'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Rock-Art_Sites_of_Tadrart_Acacus-109792.jpg/960px-Rock-Art_Sites_of_Tadrart_Acacus-109792.jpg',
+      'ملجأ صخري برسومه في تادرارت أكاكوس',
+      'A painted rock shelter in the Tadrart Acacus'
+    ),
+  ],
+  'teshuinat_art': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Libya_4924_Pictograms_Tadrart_Acacus_Luca_Galuzzi_2007.jpg/960px-Libya_4924_Pictograms_Tadrart_Acacus_Luca_Galuzzi_2007.jpg',
+      'رسوم بالمغرة في ملاجئ أكاكوس',
+      'Ochre paintings in the Acacus shelters'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Libya_4870_Pictograms_Tadrart_Acacus_Luca_Galuzzi_2007.jpg/960px-Libya_4870_Pictograms_Tadrart_Acacus_Luca_Galuzzi_2007.jpg',
+      'مشهد مرسوم على جدار ملجأ صخري',
+      'A painted scene on a shelter wall'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Rock-Art_Sites_of_Tadrart_Acacus-109792.jpg/960px-Rock-Art_Sites_of_Tadrart_Acacus-109792.jpg',
+      'موقع فن صخري في تادرارت أكاكوس',
+      'A rock-art site in the Tadrart Acacus'
+    ),
+  ],
+  'cyrene_sarcophagi': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/CireneNecropoli01.jpg/960px-CireneNecropoli01.jpg',
+      'مقابر منحوتة في سفوح قورينا',
+      'Rock-cut tombs on the slopes of Cyrene'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/CireneNecropoli03.jpg/960px-CireneNecropoli03.jpg',
+      'واجهات مقابر في جبانة قورينا',
+      'Tomb facades in the Cyrene necropolis'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/North_Necropolis%2C_Cyrene_%2850144946601%29.jpg/960px-North_Necropolis%2C_Cyrene_%2850144946601%29.jpg',
+      'الجبانة الشمالية في قورينا',
+      'The North Necropolis of Cyrene'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/9/98/Rock-tombs-in-the-Necropolis-of-Cyrene-Wanderings-in-North-Africa-1856.jpg',
+      'مقابر قورينا الصخرية في رسم من عام 1856',
+      'Cyrene’s rock tombs in an 1856 engraving'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Peinture_murale_dans_une_grotte_de_la_n%C3%A9cropole_de_Cyr%C3%A8ne%2C_par_J.R_Pacho_%2819e_si%C3%A8cle%29.jpg/960px-Peinture_murale_dans_une_grotte_de_la_n%C3%A9cropole_de_Cyr%C3%A8ne%2C_par_J.R_Pacho_%2819e_si%C3%A8cle%29.jpg',
+      'رسم جداري من مقبرة كهفية في قورينا، نقله باشو في القرن التاسع عشر',
+      'Wall painting from a cave tomb at Cyrene, copied by Pacho in the 19th century'
+    ),
+  ],
+  'ghirza_goods': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/23_tomb_N_A.jpg/960px-23_tomb_N_A.jpg',
+      'الضريح (أ) في المقبرة الشمالية بغيرزة',
+      'Tomb A in the northern necropolis of Ghirza'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/29_tomb_N_C.jpg/960px-29_tomb_N_C.jpg',
+      'الضريح (ج) في المقبرة الشمالية بغيرزة',
+      'Tomb C in the northern necropolis of Ghirza'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/41_S_tombs_from_A.jpg/960px-41_S_tombs_from_A.jpg',
+      'أضرحة المقبرة الجنوبية بغيرزة',
+      'Tombs of the southern necropolis of Ghirza'
+    ),
+  ],
 };
