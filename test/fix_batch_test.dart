@@ -151,4 +151,13 @@ void main() {
       File('build/grounding_requests.json').writeAsStringSync(jsonEncode(out));
     });
   });
+
+  test('every catalog entry has a story and 2+ photos (Orpheus excepted)', () {
+    for (final x in [...kSites, ...kSitesExtra]) {
+      expect(kNarratives, contains(x.id), reason: 'story missing: ${x.id}');
+      if (x.id != 'orpheus_mosaic') {
+        expect(x.photos.length, greaterThanOrEqualTo(2), reason: 'photos: ${x.id}');
+      }
+    }
+  });
 }
