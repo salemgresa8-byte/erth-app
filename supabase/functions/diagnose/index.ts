@@ -11,7 +11,9 @@
 // Optional: DIAGNOSE_MODEL (any OpenRouter vision model).
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const DEFAULT_MODEL = "google/gemini-2.5-flash";
+// Tried in order after DIAGNOSE_MODEL (comma-separated) - providers retire
+// models, so a dead one must not take the whole service down.
+const DEFAULT_MODELS = ["openai/gpt-4o-mini", "openai/gpt-4o"];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -138,44 +140,53 @@ Deno.serve(async (req) => {
   if (!image || !/^[A-Za-z0-9+/=]+$/.test(image)) return json({ error: "bad_image" }, 400);
   if (image.length * 0.75 > MAX_IMAGE_BYTES) return json({ error: "image_too_large" }, 413);
 
-  let r: Response;
-  try {
-    r = await fetch(OPENROUTER_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        "X-Title": "ERT Heritage Diagnosis",
-      },
-      body: JSON.stringify({
-        model: Deno.env.get("DIAGNOSE_MODEL") || DEFAULT_MODEL,
-        temperature: 0.2,
-        max_tokens: 1200,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: systemPrompt(lang) },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: "Diagnose the condition of this artifact." },
-              { type: "image_url", image_url: { url: `data:${mime};base64,${image}` } },
-            ],
-          },
-        ],
-      }),
-      signal: AbortSignal.timeout(50_000),
-    });
-  } catch (e) {
-    console.error("diagnose: upstream unreachable", e);
-    return json({ error: "upstream_unreachable" }, 502);
+  const models = [
+    ...(Deno.env.get("DIAGNOSE_MODEL") || "").split(",").map((m) => m.trim()).filter(Boolean),
+    ...DEFAULT_MODELS,
+  ];
+  let reached = false;
+  for (const model of [...new Set(models)]) {
+    let r: Response;
+    try {
+      r = await fetch(OPENROUTER_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${key}`,
+          "Content-Type": "application/json",
+          "X-Title": "ERT Heritage Diagnosis",
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.2,
+          max_tokens: 1200,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: systemPrompt(lang) },
+            {
+              role: "user",
+              content: [
+                { type: "text", text: "Diagnose the condition of this artifact." },
+                { type: "image_url", image_url: { url: `data:${mime};base64,${image}` } },
+              ],
+            },
+          ],
+        }),
+        signal: AbortSignal.timeout(50_000),
+      });
+    } catch (e) {
+      console.error("diagnose: upstream unreachable", model, e);
+      continue;
+    }
+    reached = true;
+    if (!r.ok) {
+      console.error("diagnose: upstream status", model, r.status, await r.text().catch(() => ""));
+      continue;
+    }
+    const data = await r.json().catch(() => null);
+    const content = data?.choices?.[0]?.message?.content;
+    const parsed = typeof content === "string" ? extractJson(content) : null;
+    if (parsed) return json(normalize(parsed));
+    console.error("diagnose: unparseable output", model);
   }
-  if (!r.ok) {
-    console.error("diagnose: upstream status", r.status, await r.text().catch(() => ""));
-    return json({ error: "upstream_error" }, 502);
-  }
-  const data = await r.json().catch(() => null);
-  const content = data?.choices?.[0]?.message?.content;
-  const parsed = typeof content === "string" ? extractJson(content) : null;
-  if (!parsed) return json({ error: "bad_model_output" }, 502);
-  return json(normalize(parsed));
+  return json({ error: reached ? "upstream_error" : "upstream_unreachable" }, 502);
 });
