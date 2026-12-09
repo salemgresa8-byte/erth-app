@@ -69,7 +69,13 @@ Deno.serve(async (req) => {
           "Content-Type": "application/json",
           "X-Title": "ERT Libyan Heritage",
         },
-        body: JSON.stringify({ model, messages, max_tokens: 1500, reasoning: { exclude: true } }),
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: 0.2, // grounded answers: stay close to the reference
+          max_tokens: 1500,
+          reasoning: { exclude: true },
+        }),
         signal: AbortSignal.timeout(18_000), // 3 models fit the app's 60 s wait
       });
       if (!r.ok) {

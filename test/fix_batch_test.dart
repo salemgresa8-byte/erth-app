@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:erth_project/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -102,5 +105,50 @@ void main() {
         expect(b.$2.trim(), isNotEmpty, reason: e.key);
       }
     }
+  });
+
+  group('grounded guide', () {
+    final all = [...kSites, ...kSitesExtra];
+    List<String> ids(String q) => [for (final x in guideSources(q, all)) x.id];
+
+    test('retrieves the entries a question names', () {
+      expect(ids('من بنى قوس سبتيموس سيفيروس في لبدة ولماذا؟'), contains('severus_arch'));
+      expect(ids('Who built the Arch of Septimius Severus and why?'), contains('severus_arch'));
+      expect(ids('ما هي غدامس؟'), contains('ghadames'));
+      expect(ids('Tell me about the Temple of Zeus in Cyrene'), contains('zeus_temple'));
+    });
+
+    test('unrelated questions get no reference', () {
+      expect(ids('Who built the pyramids of Giza?'), isEmpty);
+    });
+
+    test('writes the exact request bodies (for live checks)', () {
+      final cases = {
+        'arch_ar': ('من بنى قوس سبتيموس سيفيروس في لبدة ولماذا؟', true),
+        'zeus_en': ('Tell me about the Temple of Zeus in Cyrene', false),
+        'ghadames_ar': ('لماذا تمشي النساء فوق الأسطح في غدامس؟', true),
+        'unknown_en': ('Who built the pyramids of Giza?', false),
+      };
+      final out = <String, Object>{};
+      cases.forEach((k, v) {
+        final (q, ar) = v;
+        final hits = guideSources(q, all);
+        out[k] = {
+          'messages': [
+            {
+              'role': 'system',
+              'content': groundedSystemPrompt(
+                  guideName: ar ? 'سيبتيموس سيفيروس' : 'Septimius Severus',
+                  reference: guideReference(hits, ar),
+                  ar: ar,
+                  langName: ar ? 'العربية' : 'English'),
+            },
+            {'role': 'user', 'content': q},
+          ],
+        };
+      });
+      Directory('build').createSync(recursive: true);
+      File('build/grounding_requests.json').writeAsStringSync(jsonEncode(out));
+    });
   });
 }

@@ -31,6 +31,7 @@ part 'discovery.dart';
 part 'scanner_ai.dart';
 part 'heritage_narratives.dart';
 part 'photo_credits.dart';
+part 'guide_grounding.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ERT — Libyan heritage platform. Single file, no router.
@@ -5517,7 +5518,19 @@ class _ChatSheetState extends State<ChatSheet> {
   }
 
   Future<_Msg> _ask(String q, GuideId id) async {
-    final system = kGuides[id]!.systemPrompt(s);
+    // Grounded: the model may only use the app's own text about the sites
+    // the question names (plus conservation notes for those questions).
+    final hits = guideSources(q, s.sites);
+    final local = _localAnswer(q);
+    final generic =
+        local.startsWith('يمكنني الحديث عن') || local.startsWith('I can talk about');
+    final conservation = hits.isEmpty && !generic ? local : '';
+    final system = groundedSystemPrompt(
+      guideName: kGuides[id]!.name(s),
+      reference: guideReference(hits, s.ar, extra: conservation),
+      ar: s.ar,
+      langName: langNative(s.lang),
+    );
     final history = msgs
         .where((m) => !m.greeting)
         .toList()
