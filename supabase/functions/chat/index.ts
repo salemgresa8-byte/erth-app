@@ -7,11 +7,12 @@
 // Optional CHAT_MODELS: comma-separated OpenRouter models, tried in order.
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+// Free models only (the account has no credits). openrouter/free routes to
+// whichever free model is available; the rest are explicit fallbacks.
 const DEFAULT_MODELS = [
-  "deepseek/deepseek-chat:free",
-  "meta-llama/llama-3.3-70b-instruct:free",
-  "google/gemma-3-27b-it:free",
-  "openrouter/auto",
+  "openrouter/free",
+  "google/gemma-4-31b-it:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
 ];
 const MAX_MESSAGES = 12;
 const MAX_CHARS = 6000;
@@ -57,7 +58,9 @@ Deno.serve(async (req) => {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
+  const started = Date.now();
   for (const model of models.length ? models : DEFAULT_MODELS) {
+    if (Date.now() - started > 40_000) break; // stay under the ~60 s cut-off
     try {
       const r = await fetch(OPENROUTER_URL, {
         method: "POST",
@@ -66,8 +69,8 @@ Deno.serve(async (req) => {
           "Content-Type": "application/json",
           "X-Title": "ERT Libyan Heritage",
         },
-        body: JSON.stringify({ model, messages, max_tokens: 700 }),
-        signal: AbortSignal.timeout(25_000),
+        body: JSON.stringify({ model, messages, max_tokens: 1500, reasoning: { exclude: true } }),
+        signal: AbortSignal.timeout(18_000), // 3 models fit the app's 60 s wait
       });
       if (!r.ok) {
         console.error("chat:", model, r.status);

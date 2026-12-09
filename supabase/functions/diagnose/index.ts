@@ -11,9 +11,14 @@
 // Optional: DIAGNOSE_MODEL (any OpenRouter vision model).
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-// Tried in order after DIAGNOSE_MODEL (comma-separated) - providers retire
-// models, so a dead one must not take the whole service down.
-const DEFAULT_MODELS = ["openai/gpt-4o-mini", "openai/gpt-4o"];
+// Free vision models, tried in order after DIAGNOSE_MODEL (comma-separated):
+// providers retire or rate-limit free models, so one failure must not take
+// the whole service down.
+const DEFAULT_MODELS = [
+  "openrouter/free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "google/gemma-4-31b-it:free",
+];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -144,8 +149,11 @@ Deno.serve(async (req) => {
     ...(Deno.env.get("DIAGNOSE_MODEL") || "").split(",").map((m) => m.trim()).filter(Boolean),
     ...DEFAULT_MODELS,
   ];
+  // Requests are cut at ~60 s upstream: cap each model and the whole loop.
+  const started = Date.now();
   let reached = false;
   for (const model of [...new Set(models)]) {
+    if (Date.now() - started > 40_000) break;
     let r: Response;
     try {
       r = await fetch(OPENROUTER_URL, {
@@ -158,7 +166,8 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           model,
           temperature: 0.2,
-          max_tokens: 1200,
+          max_tokens: 2500,
+          reasoning: { exclude: true },
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: systemPrompt(lang) },
@@ -171,7 +180,7 @@ Deno.serve(async (req) => {
             },
           ],
         }),
-        signal: AbortSignal.timeout(50_000),
+        signal: AbortSignal.timeout(20_000),
       });
     } catch (e) {
       console.error("diagnose: upstream unreachable", model, e);
