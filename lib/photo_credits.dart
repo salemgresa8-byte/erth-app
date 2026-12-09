@@ -1,0 +1,38 @@
+part of 'main.dart';
+
+// Generated from the Wikimedia Commons API (extmetadata): author and licence
+// per gallery photo, shown in the photo viewer.
+const kPhotoCredits = <String, (String, String)>{
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/CireneTempioZeus1999.jpg/960px-CireneTempioZeus1999.jpg': ('MM', 'Public domain'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Ancient_Theatre_-_Sabratha_-_Libya_02.jpg/960px-Ancient_Theatre_-_Sabratha_-_Libya_02.jpg': ('Houss 2020', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Sabratha_Theatre_-_013.JPG/960px-Sabratha_Theatre_-_013.JPG': ('Hakeem.gadi', 'GFDL'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Ancient_Roman_theatre_%28Sabratha%29.jpg/960px-Ancient_Roman_theatre_%28Sabratha%29.jpg': ('Aws', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/CireneSantuarioApollo01.jpg/960px-CireneSantuarioApollo01.jpg': ('MM', 'Public domain'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Libya_5391_Ubari_Lakes_Luca_Galuzzi_2007.jpg/960px-Libya_5391_Ubari_Lakes_Luca_Galuzzi_2007.jpg': ('Luca Galuzzi (Lucag)', 'CC BY-SA 2.5'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Cyrene_2.jpg/960px-Cyrene_2.jpg': ('Travcoa Travel', 'CC BY 2.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Byzantine_gate%2C_Leptis_Magna.jpg/960px-Byzantine_gate%2C_Leptis_Magna.jpg': ('Syed Wali Peeran', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Leptis_libya.jpg/960px-Leptis_libya.jpg': ('Abdulfatah Amr', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Theatre%2C_Leptis_Magna%2C_Libya.jpg/960px-Theatre%2C_Leptis_Magna%2C_Libya.jpg': ('bobrayner', 'CC BY 2.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Temple_of_Apollo%2C_Cyrene.jpg/960px-Temple_of_Apollo%2C_Cyrene.jpg': ('Ibrahim.aljledi', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/29_W_Agora_propylaeum.jpg/960px-29_W_Agora_propylaeum.jpg': ('slsphotolibrary', 'CC BY-SA 2.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Temple_of_Apollo%2C_Cyrene_%2850144963856%29.jpg/960px-Temple_of_Apollo%2C_Cyrene_%2850144963856%29.jpg': ('Libyan Studies', 'CC BY-SA 2.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Ancient_Theatre_-_Sabratha_-_Libya_25.jpg/960px-Ancient_Theatre_-_Sabratha_-_Libya_25.jpg': ('Houss 2020', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Leptis_Magna_%2868%29_%288288884867%29.jpg/960px-Leptis_Magna_%2868%29_%288288884867%29.jpg': ('joepyrek from Richmond, Va, USA', 'CC BY-SA 2.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/The_Mandara_Lakes.jpg/960px-The_Mandara_Lakes.jpg': ('', 'CC BY 2.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Sabratha_theatre_2.jpg/960px-Sabratha_theatre_2.jpg': ('JPRoger', 'CC BY-SA 3.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Temple_of_Zeus_-_Cyrene.jpg/960px-Temple_of_Zeus_-_Cyrene.jpg': ('David Stanley', 'CC BY 2.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Roman_Amphitheatre%2C_Leptis_Magna_4.jpg/960px-Roman_Amphitheatre%2C_Leptis_Magna_4.jpg': ('Syed Wali Peeran', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/CireneAgor%C3%A0Altari.jpg/960px-CireneAgor%C3%A0Altari.jpg': ('MM', 'Public domain'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Theatre_of_Sabratha%2C_Libya.jpg/960px-Theatre_of_Sabratha%2C_Libya.jpg': ('', 'CC BY-SA 2.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Ancient_Theatre_-_Sabratha_-_Libya_20.jpg/960px-Ancient_Theatre_-_Sabratha_-_Libya_20.jpg': ('Houss 2020', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Leptis_Magna_%2873%29_%288288880423%29.jpg/960px-Leptis_Magna_%2873%29_%288288880423%29.jpg': ('joepyrek from Richmond, Va, USA', 'CC BY-SA 2.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Um_el_Maa_Libya_2002_a.jpg/960px-Um_el_Maa_Libya_2002_a.jpg': ('Bernhard Holub', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Leptis_Magna_%2861%29_%288288891269%29.jpg/960px-Leptis_Magna_%2861%29_%288288891269%29.jpg': ('joepyrek from Richmond, Va, USA', 'CC BY-SA 2.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Leptis_Magna_%284%29_%288288854983%29.jpg/960px-Leptis_Magna_%284%29_%288288854983%29.jpg': ('joepyrek from Richmond, Va, USA', 'CC BY-SA 2.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Agora_of_Cyrene.jpg/960px-Agora_of_Cyrene.jpg': ('Karim Eddwyli', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Temple_of_Zeus_in_Cyrene.jpg/960px-Temple_of_Zeus_in_Cyrene.jpg': ('Sami Belsous', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Sanctuary_of_Apollo_from_Fountain_View_-_Cyrene_Shahat_Libya.jpg/960px-Sanctuary_of_Apollo_from_Fountain_View_-_Cyrene_Shahat_Libya.jpg': ('Marbens', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Ancient_Theatre_-_Sabratha_-_Libya_26.jpg/960px-Ancient_Theatre_-_Sabratha_-_Libya_26.jpg': ('Houss 2020', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Temple_of_Zeus_%D9%80_Cyrene.jpg/960px-Temple_of_Zeus_%D9%80_Cyrene.jpg': ('عدسة قوريني', 'CC BY-SA 4.0'),
+  'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Circus_%28Leptis_Magna%29.jpg/960px-Circus_%28Leptis_Magna%29.jpg': ('slsphotolibrary', 'CC BY-SA 2.0'),
+};

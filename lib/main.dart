@@ -30,6 +30,7 @@ part 'theme/typography.dart';
 part 'discovery.dart';
 part 'scanner_ai.dart';
 part 'heritage_narratives.dart';
+part 'photo_credits.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ERT — Libyan heritage platform. Single file, no router.
@@ -1276,6 +1277,13 @@ String photoCaption(String url, HeritageSite site, bool ar) {
   final c = own == null ? _kCaptions[url] : (own.$2, own.$3);
   if (c == null) return site.name(ar);
   return ar ? c.$1 : L(c.$2);
+}
+
+/// "Author · License · Wikimedia Commons" for a gallery photo.
+String photoCredit(String url) {
+  final c = kPhotoCredits[url];
+  if (c == null) return 'Wikimedia Commons';
+  return [c.$1, c.$2, 'Wikimedia Commons'].where((x) => x.isNotEmpty).join(' · ');
 }
 
 /// Wikimedia serves only standard thumbnail widths (500/960 work, 640/800
@@ -3742,8 +3750,11 @@ class _PhotoLightboxState extends State<_PhotoLightbox> {
                   Text('${widget.site.name(widget.ar)} • ${_i + 1} / ${photos.length}',
                       style: const TextStyle(color: kGoldLight, fontSize: 12.5)),
                   const SizedBox(height: 4),
-                  const Text('Wikimedia Commons',
-                      style: TextStyle(color: Colors.white38, fontSize: 10.5)),
+                  Text(photoCredit(photos[_i]),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white54, fontSize: 10.5)),
                 ]),
               ),
             ),
