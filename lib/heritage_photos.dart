@@ -1314,4 +1314,178 @@ const kPhotoSet = <String, List<(String, String, String)>>{
       'The Esquiline Venus and the Venus of Cyrene'
     ),
   ],
+  // ── Batch 3: verified Wikimedia Commons ──
+  'asclepius_cyrene': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/1._Marble_statue_of_Asklepios%2C_god_of_medicine._From_Cyrene_%28Libya%29%2C_2nd_century_CE._Museum_of_Scotland%2C_Edinburgh.jpg/960px-1._Marble_statue_of_Asklepios%2C_god_of_medicine._From_Cyrene_%28Libya%29%2C_2nd_century_CE._Museum_of_Scotland%2C_Edinburgh.jpg',
+      'تمثال أسكليبيوس الرخامي من قورينا',
+      'The marble Asclepius from Cyrene'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/4._Marble_statue_of_Asklepios%2C_god_of_medicine._From_Cyrene_%28Libya%29%2C_2nd_century_CE._Museum_of_Scotland%2C_Edinburgh.jpg/960px-4._Marble_statue_of_Asklepios%2C_god_of_medicine._From_Cyrene_%28Libya%29%2C_2nd_century_CE._Museum_of_Scotland%2C_Edinburgh.jpg',
+      'تفاصيل تمثال أسكليبيوس',
+      'Detail of the Asclepius statue'
+    ),
+  ],
+  'dionysus_sabratha': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Sabratha_-_Museum_mit_Funden_aus_der_R%C3%B6merzeit%2C_Mosaik_05.jpg/960px-Sabratha_-_Museum_mit_Funden_aus_der_R%C3%B6merzeit%2C_Mosaik_05.jpg',
+      'فسيفساء في متحف صبراتة',
+      'A mosaic in the Sabratha museum'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Sabratha_-_Museum_mit_Funden_aus_der_R%C3%B6merzeit%2C_Mosaik_06.jpg/960px-Sabratha_-_Museum_mit_Funden_aus_der_R%C3%B6merzeit%2C_Mosaik_06.jpg',
+      'لوحة فسيفساء من صبراتة',
+      'A mosaic panel from Sabratha'
+    ),
+  ],
+  'hadrian_statue': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Marble_torso_of_the_Emperor_Hadrian_in_military_dress%2C_from_Cyrene%2C_ca._130-138%2C_British_Museum%2C_London_%2814186692364%29.jpg/960px-Marble_torso_of_the_Emperor_Hadrian_in_military_dress%2C_from_Cyrene%2C_ca._130-138%2C_British_Museum%2C_London_%2814186692364%29.jpg',
+      'جذع تمثال هادريان بالزي العسكري من قورينا',
+      'Torso of Hadrian in military dress, from Cyrene'
+    ),
+  ],
+  'sabratha_marine': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Mosaic_Sabratha_09.JPG/960px-Mosaic_Sabratha_09.JPG',
+      'فسيفساء من صبراتة',
+      'Mosaic from Sabratha'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Mosaic_-_Sabratha_museum.JPG/960px-Mosaic_-_Sabratha_museum.JPG',
+      'فسيفساء في متحف صبراتة',
+      'Mosaic in the Sabratha museum'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Mosaic_Sabratha_02.JPG/960px-Mosaic_Sabratha_02.JPG',
+      'تفاصيل فسيفساء صبراتة',
+      'Detail of a Sabratha mosaic'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Mosaic_Sabratha_01.JPG/960px-Mosaic_Sabratha_01.JPG',
+      'أرضية فسيفساء من صبراتة',
+      'A mosaic floor from Sabratha'
+    ),
+  ],
+  'silphium_coin': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Kyrene_-_435-375_BC_-_silver_tetradrachm_-_silphium_plant_-_head_of_Zeus_Ammon_-_M%C3%BCnchen_SMS.jpg/960px-Kyrene_-_435-375_BC_-_silver_tetradrachm_-_silphium_plant_-_head_of_Zeus_Ammon_-_M%C3%BCnchen_SMS.jpg',
+      'عملة قورينا: السلفيوم ورأس زيوس آمون',
+      'Cyrene coin: silphium and head of Zeus Ammon'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Kyrene_-_480-460_BC_-_silver_tetradrachm_-_silphium_plant_-_head_of_Zeus_Ammon_-_Berlin_MK_AM_18216670.jpg/960px-Kyrene_-_480-460_BC_-_silver_tetradrachm_-_silphium_plant_-_head_of_Zeus_Ammon_-_Berlin_MK_AM_18216670.jpg',
+      'تترادرخما من قورينا (480–460 ق.م)',
+      'Tetradrachm of Cyrene (480–460 BC)'
+    ),
+  ],
+  'ptolemaic_coins': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Monnaie_-_1-3_de_stat%C3%A8re%2C_or%2C_Cyr%C3%A8ne_%28%3F%29_Cyr%C3%A9na%C3%AFque%2C_Magas_-_btv1b84810292_%281_of_2%29.jpg/960px-Monnaie_-_1-3_de_stat%C3%A8re%2C_or%2C_Cyr%C3%A8ne_%28%3F%29_Cyr%C3%A9na%C3%AFque%2C_Magas_-_btv1b84810292_%281_of_2%29.jpg',
+      'ثلث ستاتير ذهبي من عهد ماغاس',
+      'Gold third-stater of Magas'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Monnaie_-_1-3_de_stat%C3%A8re%2C_or%2C_Cyr%C3%A8ne_%28%3F%29_Cyr%C3%A9na%C3%AFque%2C_Magas_-_btv1b84810292_%282_of_2%29.jpg/960px-Monnaie_-_1-3_de_stat%C3%A8re%2C_or%2C_Cyr%C3%A8ne_%28%3F%29_Cyr%C3%A9na%C3%AFque%2C_Magas_-_btv1b84810292_%282_of_2%29.jpg',
+      'الوجه الآخر لعملة ماغاس الذهبية',
+      'Reverse of the gold coin of Magas'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Kyrene_-_king_Magas_-_308-277_BC_-_gold_tetrobol_-_youth_on_horseback_-_silphium_plant_-_M%C3%BCnchen_SMS.jpg/960px-Kyrene_-_king_Magas_-_308-277_BC_-_gold_tetrobol_-_youth_on_horseback_-_silphium_plant_-_M%C3%BCnchen_SMS.jpg',
+      'عملة ذهبية لماغاس: فارس ونبات السلفيوم',
+      'Gold coin of Magas: horseman and silphium'
+    ),
+  ],
+  'leptis_coins': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Monnaie_-_Bronze%2C_Leptis_Magna%2C_Syrtique_-_btv1b11318816x_%281_of_2%29.jpg/960px-Monnaie_-_Bronze%2C_Leptis_Magna%2C_Syrtique_-_btv1b11318816x_%281_of_2%29.jpg',
+      'عملة برونزية من لبدة',
+      'Bronze coin of Leptis Magna'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Monnaie_-_Bronze%2C_Leptis_Magna%2C_Syrtique_-_btv1b8483482f_%281_of_2%29.jpg/960px-Monnaie_-_Bronze%2C_Leptis_Magna%2C_Syrtique_-_btv1b8483482f_%281_of_2%29.jpg',
+      'عملة برونزية أخرى من دار سك لبدة',
+      'Another bronze coin from the Leptis mint'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Monnaie_-_Bronze%2C_Leptis_Magna%2C_Syrtique_-_btv1b8483471n_%281_of_2%29.jpg/960px-Monnaie_-_Bronze%2C_Leptis_Magna%2C_Syrtique_-_btv1b8483471n_%281_of_2%29.jpg',
+      'برونزية من لبدة في المكتبة الوطنية الفرنسية',
+      'Bronze of Leptis in the Bibliothèque nationale de France'
+    ),
+  ],
+  'cyrene_inscriptions': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Hadrian_Inschrift_Kyrene.JPG/960px-Hadrian_Inschrift_Kyrene.JPG',
+      'نقش باسم هادريان في قورينا',
+      'An inscription naming Hadrian at Cyrene'
+    ),
+  ],
+  'dedication_inscriptions': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Hadrian_Inschrift_Kyrene.JPG/960px-Hadrian_Inschrift_Kyrene.JPG',
+      'نقش إهداء للإمبراطور هادريان في قورينا',
+      'A dedication to Emperor Hadrian at Cyrene'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Leptis_Magna_bilingual_inscription%2C_Delaporte_1806.jpg/960px-Leptis_Magna_bilingual_inscription%2C_Delaporte_1806.jpg',
+      'نقش لبدة الثنائي اللغة (رسم من عام 1806)',
+      'The bilingual Leptis inscription (1806 drawing)'
+    ),
+  ],
+  'garama_pottery': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Germa_-_Garamantengr%C3%A4ber.jpg/960px-Germa_-_Garamantengr%C3%A4ber.jpg',
+      'مقابر الجرمنت في جرمة',
+      'Garamantian tombs at Germa'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Garma_%28Garama%29_-_Ruinen_der_antiken_Stadt_Garma_02.jpg/960px-Garma_%28Garama%29_-_Ruinen_der_antiken_Stadt_Garma_02.jpg',
+      'أطلال مدينة جرمة القديمة',
+      'Ruins of ancient Garama'
+    ),
+  ],
+  'garamantes_jewelry': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Germa_-_Garamantengr%C3%A4ber.jpg/960px-Germa_-_Garamantengr%C3%A4ber.jpg',
+      'مقابر الجرمنت حيث عُثر على الخرز والحلي',
+      'Garamantian tombs, where beads and jewellery were found'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Garma_%28Garama%29_-_Ruinen_der_antiken_Stadt_Garma_02.jpg/960px-Garma_%28Garama%29_-_Ruinen_der_antiken_Stadt_Garma_02.jpg',
+      'أطلال جرمة عاصمة الجرمنت',
+      'Ruins of Garama, the Garamantian capital'
+    ),
+  ],
+  'amazigh_bronze': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Bronze_head%2C_north_African%2C_300_BC%2C_Cyrene%2C_BM_Bronze_268%2C_143107.jpg/960px-Bronze_head%2C_north_African%2C_300_BC%2C_Cyrene%2C_BM_Bronze_268%2C_143107.jpg',
+      'الرأس البرونزي لرجل ليبي من قورينا (نحو 300 ق.م)',
+      'Bronze head of a Libyan man from Cyrene (c. 300 BC)'
+    ),
+  ],
+  'ghadames_vessels': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Libya_4432_Ghadames_Luca_Galuzzi_2007.jpg/960px-Libya_4432_Ghadames_Luca_Galuzzi_2007.jpg',
+      'البلدة القديمة في غدامس',
+      'The old town of Ghadames'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Ghadames.jpg/960px-Ghadames.jpg',
+      'غدامس',
+      'Ghadames'
+    ),
+  ],
+  'mathendous_herders': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Wadi_Mathandous%2C_Felsgravur_Rind.jpg/960px-Wadi_Mathandous%2C_Felsgravur_Rind.jpg',
+      'نقش بقرة في وادي متخندوش',
+      'Engraving of a cow, Wadi Mathendous'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Wadi_Mathandous%2C_Felsgravur_Antilope.jpg/960px-Wadi_Mathandous%2C_Felsgravur_Antilope.jpg',
+      'نقش ظبي',
+      'Engraving of an antelope'
+    ),
+  ],
 };
