@@ -1,0 +1,14 @@
+# Cloudflare Pages: always revalidate the entry files; versioned URLs
+# (?v=<build>) make each release fetch fresh JS.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/flutter_bootstrap.js
+  Cache-Control: no-cache
+/main.dart.js
+  Cache-Control: no-cache
+/version.json
+  Cache-Control: no-cache
+/manifest.json
+  Cache-Control: no-cache

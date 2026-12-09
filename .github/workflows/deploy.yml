@@ -1,4 +1,4 @@
-name: Deploy Flutter Web to Surge
+name: Deploy Flutter Web (Cloudflare Pages + Surge)
 
 on:
   push:
@@ -8,6 +8,9 @@ on:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -26,6 +29,15 @@ jobs:
           flutter build web --release
           --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }}
           --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Stamp build id (cache-busting)
+        run: sh tool/stamp_build.sh "${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}"
+
+      # www.ert.ly is served by Cloudflare Pages project "ert-ly". Skipped
+      # until the repo has CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+      - name: Deploy to Cloudflare Pages (www.ert.ly)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx --yes wrangler@4 pages deploy build/web --project-name ert-ly --branch main --commit-hash "$GITHUB_SHA"
 
       - name: Deploy to Surge.sh
         run: |
