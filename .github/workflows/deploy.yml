@@ -21,7 +21,11 @@ jobs:
         run: flutter pub get
 
       - name: Build Web Application
-        run: flutter build web --release --dart-define=OPENROUTER_API_KEY=${{ secrets.OPENROUTER_API_KEY }}
+        # AI keys live in Supabase secrets, never in the web build.
+        run: >-
+          flutter build web --release
+          --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+          --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
 
       - name: Deploy to Surge.sh
         run: |

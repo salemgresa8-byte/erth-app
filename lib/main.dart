@@ -37,16 +37,21 @@ part 'photo_credits.dart';
 // Every network call is wrapped: the UI always works with local data.
 // ─────────────────────────────────────────────────────────────────────────────
 
-const _supabaseUrl = 'https://agjmzujptenllpqpkffv.supabase.co';
-const _supabaseAnonKey =
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFnam16dWpwdGVubGxwcXBrZmZ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMjA3NDIsImV4cCI6MjEwOTg5Njc0Mn0.LG1qTX4JoJNCQJEfJoOrqID2JO8THyTbJBvAA7XHP-0';
+// Supabase project settings come from the build, never from source:
+//   flutter run/build --dart-define-from-file=.env.local
+// (.env.local is gitignored; see .env.example). Without them the app runs
+// on its local data, offline.
+const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const _supabaseKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+const bool kBackendConfigured = _supabaseUrl != '' && _supabaseKey != '';
 
 // AI calls go through Supabase Edge Functions (`chat`, `diagnose`), which
 // hold the model key server-side. No AI key is compiled into the app.
 String _fnUrl(String name) => '$_supabaseUrl/functions/v1/$name';
+// Publishable keys are not JWTs: functions are deployed with --no-verify-jwt
+// and identify the project via the apikey header.
 Map<String, String> get _fnHeaders => {
-      'apikey': _supabaseAnonKey,
-      'Authorization': 'Bearer $_supabaseAnonKey',
+      'apikey': _supabaseKey,
       'Content-Type': 'application/json',
     };
 
@@ -83,8 +88,12 @@ Future<void> _preloadFonts() async {
 }
 
 Future<void> _initBackend() async {
+  if (!kBackendConfigured) {
+    debugPrint('[ERTH] SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY not set: offline mode');
+    return;
+  }
   try {
-    await Supabase.initialize(url: _supabaseUrl, publishableKey: _supabaseAnonKey)
+    await Supabase.initialize(url: _supabaseUrl, publishableKey: _supabaseKey)
         .timeout(const Duration(seconds: 8));
   } catch (e) {
     debugPrint('[ERTH] Supabase init failed, running offline: $e');
@@ -5522,20 +5531,22 @@ class _ChatSheetState extends State<ChatSheet> {
       {'role': 'system', 'content': system},
       ...history,
     ];
-    try {
-      final r = await http
-          .post(Uri.parse(_fnUrl('chat')),
-              headers: _fnHeaders, body: jsonEncode({'messages': body}))
-          .timeout(const Duration(seconds: 60));
-      if (r.statusCode == 200) {
-        final c = jsonDecode(utf8.decode(r.bodyBytes))['content'];
-        if (c is String && c.trim().isNotEmpty) {
-          return _Msg(false, c.trim(), guide: id);
+    if (kBackendConfigured) {
+      try {
+        final r = await http
+            .post(Uri.parse(_fnUrl('chat')),
+                headers: _fnHeaders, body: jsonEncode({'messages': body}))
+            .timeout(const Duration(seconds: 60));
+        if (r.statusCode == 200) {
+          final c = jsonDecode(utf8.decode(r.bodyBytes))['content'];
+          if (c is String && c.trim().isNotEmpty) {
+            return _Msg(false, c.trim(), guide: id);
+          }
         }
+        debugPrint('[ERTH] chat function -> ${r.statusCode}');
+      } catch (e) {
+        debugPrint('[ERTH] chat function failed: $e');
       }
-      debugPrint('[ERTH] chat function -> ${r.statusCode}');
-    } catch (e) {
-      debugPrint('[ERTH] chat function failed: $e');
     }
     return _Msg(false, _localAnswer(q), local: true, guide: id);
   }

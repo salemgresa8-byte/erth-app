@@ -83,6 +83,7 @@ class DiagnosisException implements Exception {
 
 Future<DiagnosisReport> diagnoseArtifact(Uint8List bytes,
     {required String mime, required String lang}) async {
+  if (!kBackendConfigured) throw const DiagnosisException(DiagError.notConfigured);
   final http.Response r;
   try {
     r = await http
