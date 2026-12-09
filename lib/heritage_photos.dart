@@ -879,6 +879,11 @@ const kPhotoSet = <String, List<(String, String, String)>>{
   ],
   'hadrian_baths': [
     (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Latrines_Leptis_Magna.JPG/960px-Latrines_Leptis_Magna.JPG',
+      'المراحيض الرخامية في حمامات هادريان',
+      'The marble latrines of the Hadrianic Baths'
+    ),
+    (
       'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Leptis_Magna_-_Latrinen_in_den_hadrianischen_Thermen.jpg/960px-Leptis_Magna_-_Latrinen_in_den_hadrianischen_Thermen.jpg',
       'المراحيض العامة في حمامات هادريان',
       'The public latrines of the Hadrianic Baths'
@@ -1086,6 +1091,227 @@ const kPhotoSet = <String, List<(String, String, String)>>{
       'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Libya_5041_Petroglyphs_Tadrart_Acacus_Luca_Galuzzi_2007.jpg/960px-Libya_5041_Petroglyphs_Tadrart_Acacus_Luca_Galuzzi_2007.jpg',
       'نقوش صخرية في أكاكوس',
       'Rock engravings in the Acacus'
+    ),
+  ],
+  // ── Batch 2: verified Wikimedia Commons ──
+  'ubari_sand_sea': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Libya_4709_Idehan_Ubari_Luca_Galuzzi_2007.jpg/960px-Libya_4709_Idehan_Ubari_Luca_Galuzzi_2007.jpg',
+      'بحر الرمال في أوباري',
+      'The Ubari sand sea'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Ubari_and_Murzuq_sand_seas%2C_Libya_ESA237892.jpg/960px-Ubari_and_Murzuq_sand_seas%2C_Libya_ESA237892.jpg',
+      'رملتا أوباري ومرزق من الفضاء',
+      'The Ubari and Murzuq sand seas from space'
+    ),
+  ],
+  'umm_alma': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Um_El_Ma.jpg/960px-Um_El_Ma.jpg',
+      'بحيرة أم الماء بين الكثبان',
+      'Umm al-Maa lake among the dunes'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Um_el_Maa_Libya_2002_a.jpg/960px-Um_el_Maa_Libya_2002_a.jpg',
+      'بحيرة أم الماء عام 2002',
+      'Umm al-Maa lake in 2002'
+    ),
+  ],
+  'mandara': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Libya_5391_Ubari_Lakes_Luca_Galuzzi_2007.jpg/960px-Libya_5391_Ubari_Lakes_Luca_Galuzzi_2007.jpg',
+      'بحيرات أوباري',
+      'The Ubari lakes'
+    ),
+  ],
+  'ghat_old': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/%D9%82%D9%84%D8%B9%D8%A9_%D8%BA%D8%A7%D8%AA_%D8%A7%D9%84%D8%A3%D8%AB%D8%B1%D9%8A%D8%A9.jpg/960px-%D9%82%D9%84%D8%B9%D8%A9_%D8%BA%D8%A7%D8%AA_%D8%A7%D9%84%D8%A3%D8%AB%D8%B1%D9%8A%D8%A9.jpg',
+      'قلعة غات الأثرية',
+      'The historic fort of Ghat'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Ghat_-_Gasse_in_der_Altstadt.jpg/960px-Ghat_-_Gasse_in_der_Altstadt.jpg',
+      'زقاق في البلدة القديمة',
+      'A lane in the old town'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Ghat_-_Sicht_von_der_Festung_02.jpg/960px-Ghat_-_Sicht_von_der_Festung_02.jpg',
+      'غات كما تُرى من القلعة',
+      'Ghat seen from the fort'
+    ),
+  ],
+  'murzuq_old': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/%D8%A7%D9%84%D9%82%D9%84%D8%B9%D8%A9_%D9%88_%D8%A7%D9%84%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D9%82_%D9%85%D8%B1%D8%B2%D9%82_%D9%84%D9%8A%D8%A8%D9%8A%D8%A7.jpg/960px-%D8%A7%D9%84%D9%82%D9%84%D8%B9%D8%A9_%D9%88_%D8%A7%D9%84%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%B9%D8%AA%D9%8A%D9%82_%D9%85%D8%B1%D8%B2%D9%82_%D9%84%D9%8A%D8%A8%D9%8A%D8%A7.jpg',
+      'القلعة والمسجد العتيق في مرزق',
+      'The fort and old mosque of Murzuq'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Murzuq_-_Durchgang_zur_Festung_Qala_at_Turk.jpg/960px-Murzuq_-_Durchgang_zur_Festung_Qala_at_Turk.jpg',
+      'ممر إلى القلعة التركية',
+      'A passage to the Turkish fort'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Murzuq_-_Eingangstor_der_Festung_Quala_at_Turk.jpg/960px-Murzuq_-_Eingangstor_der_Festung_Quala_at_Turk.jpg',
+      'بوابة القلعة التركية',
+      'The gate of the Turkish fort'
+    ),
+  ],
+  'zeus_temple': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Temple_of_Zeus_-_Cyrene.jpg/960px-Temple_of_Zeus_-_Cyrene.jpg',
+      'معبد زيوس في قورينا',
+      'The Temple of Zeus at Cyrene'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/Ville_de_Cyr%C3%A8ne_en_Libye_._Temple_de_Zeus_int%C3%A9rieur.jpg/960px-Ville_de_Cyr%C3%A8ne_en_Libye_._Temple_de_Zeus_int%C3%A9rieur.jpg',
+      'داخل معبد زيوس',
+      'Inside the Temple of Zeus'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Temple_of_Zeus_in_Cyrene.jpg/960px-Temple_of_Zeus_in_Cyrene.jpg',
+      'معبد زيوس الدوري',
+      'The Doric Temple of Zeus'
+    ),
+  ],
+  'apollo_temple': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Temple_of_Apollo%2C_Cyrene_%2850144963856%29.jpg/960px-Temple_of_Apollo%2C_Cyrene_%2850144963856%29.jpg',
+      'معبد أبولو في قورينا',
+      'The Temple of Apollo at Cyrene'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/CireneSantuarioApolloPortico.jpg/960px-CireneSantuarioApolloPortico.jpg',
+      'رواق في حرم أبولو',
+      'A portico in the sanctuary of Apollo'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Temple_of_Apollo%2C_Cyrene.jpg/960px-Temple_of_Apollo%2C_Cyrene.jpg',
+      'أطلال معبد أبولو',
+      'Ruins of the Temple of Apollo'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Temple_of_Apollo_Columns_and_Hillside_View_-_Cyrene_Shahat_Libya.jpg/960px-Temple_of_Apollo_Columns_and_Hillside_View_-_Cyrene_Shahat_Libya.jpg',
+      'أعمدة المعبد وسفح التل',
+      'Temple columns and the hillside'
+    ),
+  ],
+  'aphrodite_temple': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/CireneSantuarioApollo01.jpg/960px-CireneSantuarioApollo01.jpg',
+      'حرم أبولو في قورينا',
+      'The sanctuary of Apollo at Cyrene'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/CireneSantuarioApollo02.jpg/960px-CireneSantuarioApollo02.jpg',
+      'معابد الحرم ومذابحه',
+      'Temples and altars of the sanctuary'
+    ),
+  ],
+  'cyrene_theatre': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Greek_Theatre%2C_Cyrene_%2850144938256%29.jpg/960px-Greek_Theatre%2C_Cyrene_%2850144938256%29.jpg',
+      'مدرجات المسرح المطلة على السهل',
+      'The theatre seats overlooking the plain'
+    ),
+  ],
+  'cyrene_agora': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/CireneAgor%C3%A0Altari.jpg/960px-CireneAgor%C3%A0Altari.jpg',
+      'مذابح في الأغورا',
+      'Altars in the Agora'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/CireneAgor%C3%A0MonVittoriaNavale1999.jpg/960px-CireneAgor%C3%A0MonVittoriaNavale1999.jpg',
+      'نصب النصر البحري',
+      'The Naval Victory monument'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/29_W_Agora_propylaeum.jpg/960px-29_W_Agora_propylaeum.jpg',
+      'المدخل الغربي للأغورا',
+      'The western gateway of the Agora'
+    ),
+  ],
+  'tocra': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Tocra_old_entrance.jpg/960px-Tocra_old_entrance.jpg',
+      'المدخل القديم لتوكرة',
+      'The old entrance of Tocra'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/TOCRA_CASTLE.jpg/960px-TOCRA_CASTLE.jpg',
+      'قلعة توكرة',
+      'Tocra castle'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/General_view_of_Tocra_Castle_ruins_and_defensive_tower%2C_Libya.jpg/960px-General_view_of_Tocra_Castle_ruins_and_defensive_tower%2C_Libya.jpg',
+      'أطلال القلعة وبرجها الدفاعي',
+      'The castle ruins and defensive tower'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Ancient_Greek_inscription_on_rock-cut_tomb_in_Tocra%2C_Libya.jpg/960px-Ancient_Greek_inscription_on_rock-cut_tomb_in_Tocra%2C_Libya.jpg',
+      'نقش إغريقي على مقبرة منحوتة في الصخر',
+      'A Greek inscription on a rock-cut tomb'
+    ),
+  ],
+  'jebel_akhdar': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Jabal_Akhdar_near_Cyrene_Eastern_Libya.jpg/960px-Jabal_Akhdar_near_Cyrene_Eastern_Libya.jpg',
+      'الجبل الأخضر قرب قورينا',
+      'Jebel Akhdar near Cyrene'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/A_Wadi_el_Kouf_cave.jpg/960px-A_Wadi_el_Kouf_cave.jpg',
+      'كهف في وادي الكوف',
+      'A cave in Wadi al-Kuf'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Wadi_Al-Kuf_Bridge%2C_Jebel_Al-Akhdar%2C_Libya.jpg/960px-Wadi_Al-Kuf_Bridge%2C_Jebel_Al-Akhdar%2C_Libya.jpg',
+      'جسر وادي الكوف',
+      'The Wadi al-Kuf bridge'
+    ),
+  ],
+  'derna': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Port_of_Derna.jpg/960px-Port_of_Derna.jpg',
+      'ميناء درنة',
+      'The port of Derna'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Mosque_and_Shrine_of_Sahaba_in_Derna%2C_Libya.jpg/960px-Mosque_and_Shrine_of_Sahaba_in_Derna%2C_Libya.jpg',
+      'مسجد الصحابة وأضرحتهم في درنة',
+      'The Sahaba Mosque and shrine in Derna'
+    ),
+  ],
+  'benghazi_museum': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Hesperides_ruins.JPG/960px-Hesperides_ruins.JPG',
+      'أطلال يوسبيريدس، بنغازي القديمة',
+      'Ruins of Euesperides, ancient Benghazi'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Bengasi_%28cirenaica%29%2C_donne_danzanti%2C_200_ac..JPG/960px-Bengasi_%28cirenaica%29%2C_donne_danzanti%2C_200_ac..JPG',
+      'نقش الراقصات من بنغازي (نحو 200 ق.م)',
+      'Relief of dancing women from Benghazi (c. 200 BC)'
+    ),
+  ],
+  'venus_cyrene': [
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Roma._M._Naz._Venere_di_Cirene_-_DPLA_-_f846df05f556bfb05e69147adaa86920_%28page_1%29.jpg/960px-Roma._M._Naz._Venere_di_Cirene_-_DPLA_-_f846df05f556bfb05e69147adaa86920_%28page_1%29.jpg',
+      'فينوس قورينا في المتحف الوطني بروما',
+      'The Venus of Cyrene in the National Museum, Rome'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Roma._M._Naz._Venere_di_Cirene_-_DPLA_-_f846df05f556bfb05e69147adaa86920_%28page_2%29.jpg/960px-Roma._M._Naz._Venere_di_Cirene_-_DPLA_-_f846df05f556bfb05e69147adaa86920_%28page_2%29.jpg',
+      'فينوس قورينا من زاوية أخرى',
+      'The Venus of Cyrene from another angle'
+    ),
+    (
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Esquiline_Venus_en_Venus_van_Cyrene%2C_GD000095.jpg/960px-Esquiline_Venus_en_Venus_van_Cyrene%2C_GD000095.jpg',
+      'فينوس الإسكويلين وفينوس قورينا',
+      'The Esquiline Venus and the Venus of Cyrene'
     ),
   ],
 };
