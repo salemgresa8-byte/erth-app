@@ -2543,7 +2543,7 @@ class _AuthScreenState extends State<AuthScreen> {
   bool signup = false;
   bool busy = false;
   bool hide = true;
-  UserRole role = UserRole.expert;
+  UserRole role = UserRole.tourist;
   String? error;
 
   AppState get s => widget.state;
@@ -2568,14 +2568,28 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Future<void> _submit() async {
+    // The admin account has no visible tab or quick-login button: it only
+    // signs in when the real administrator email + password are typed,
+    // whichever tab (Visitor/Conservator) happens to be selected.
+    if (!signup && _email.text.trim().toLowerCase() == kAdminEmail) {
+      setState(() {
+        busy = true;
+        error = null;
+      });
+      final err = await s.loginAdmin(_email.text.trim(), _pass.text);
+      if (!mounted) return;
+      setState(() {
+        busy = false;
+        error = err;
+      });
+      return;
+    }
     if (!_formKey.currentState!.validate()) return;
     setState(() {
       busy = true;
       error = null;
     });
-    final err = role == UserRole.admin
-        ? await s.loginAdmin(_email.text.trim(), _pass.text)
-        : signup
+    final err = signup
         ? await s.signUp(
             mail: _email.text.trim(),
             password: _pass.text,
@@ -2671,57 +2685,29 @@ class _AuthScreenState extends State<AuthScreen> {
                               Row(children: [
                                 _tab(s.t('تسجيل الدخول', 'Login'), !signup,
                                     () => setState(() => signup = false)),
-                                if (role != UserRole.admin)
-                                  _tab(s.t('إنشاء حساب جديد', 'Register'), signup,
-                                      () => setState(() => signup = true)),
+                                _tab(s.t('إنشاء حساب جديد', 'Register'), signup,
+                                    () => setState(() => signup = true)),
                               ]),
                               const SizedBox(height: 16),
                               SegmentedButton<UserRole>(
                                 showSelectedIcon: false,
                                 segments: [
                                   ButtonSegment(
+                                      value: UserRole.tourist,
+                                      icon: const Icon(Icons.hiking, size: 18),
+                                      label: Text(s.t('زائر / سائح', 'Visitor'))),
+                                  ButtonSegment(
                                       value: UserRole.expert,
                                       icon: const Icon(Icons.verified, size: 18),
                                       label: Text(
                                           s.t('خبير مرمم معتمد', 'Conservator'))),
-                                  ButtonSegment(
-                                      value: UserRole.admin,
-                                      icon: const Icon(
-                                          Icons.admin_panel_settings_outlined,
-                                          size: 18),
-                                      label: Text(s.t('مدير النظام', 'Admin'))),
                                 ],
                                 selected: {role},
                                 onSelectionChanged: (v) => setState(() {
                                   role = v.first;
                                   error = null;
-                                  if (role == UserRole.admin) signup = false;
                                 }),
                               ),
-                              if (role == UserRole.admin) ...[
-                                const SizedBox(height: 12),
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: kGold.withValues(alpha: 0.10),
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                        color: kGold.withValues(alpha: 0.4)),
-                                  ),
-                                  child: Row(children: [
-                                    Icon(Icons.shield_outlined,
-                                        color: inkGold, size: 20),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        s.t('أدخل بريد مدير النظام وكلمة المرور، أو استخدم زر الدخول السريع بالأسفل.',
-                                            'Enter the administrator email and password, or use the quick login button below.'),
-                                        style: captionStyle(12.5),
-                                      ),
-                                    ),
-                                  ]),
-                                ),
-                              ],
                               const SizedBox(height: 14),
                               TextFormField(
                                 controller: _name,
@@ -2829,24 +2815,9 @@ class _AuthScreenState extends State<AuthScreen> {
                               const SizedBox(height: 10),
                               GlassButton(
                                 onPressed: () => s.quickDemo(role),
-                                icon: role == UserRole.admin
-                                    ? Icons.admin_panel_settings
-                                    : Icons.bolt,
-                                label: role == UserRole.admin
-                                    ? s.t('دخول سريع كمدير (لجنة التقييم)',
-                                        'Demo admin quick login')
-                                    : s.t('دخول سريع (تجريبي)', 'Quick demo access'),
+                                icon: Icons.bolt,
+                                label: s.t('دخول سريع (تجريبي)', 'Quick demo access'),
                               ),
-                              if (role != UserRole.admin) ...[
-                                const SizedBox(height: 10),
-                                // One-tap admin entry for the evaluation committee.
-                                GlassButton(
-                                  onPressed: () => s.quickDemo(UserRole.admin),
-                                  icon: Icons.admin_panel_settings,
-                                  label: s.t('دخول سريع: مدير النظام',
-                                      'Quick login: System admin'),
-                                ),
-                              ],
                               const SizedBox(height: 12),
                               LegalLinks(state: s),
                             ],
