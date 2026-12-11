@@ -13,16 +13,14 @@ void main() {
     return s;
   }
 
-  // Offline path (no Supabase in tests): only the configured admin email
-  // with the right password is accepted. The real password is never kept
-  // in the repo, so only the rejections are tested here.
+  // No Supabase in tests: admin sign-in has no offline path, so every
+  // attempt is refused.
   test('admin login rejects wrong credentials', () async {
     final s = await fresh();
     expect(await s.loginAdmin('admin@erth.ly', 'admin123'), isNotNull);
     expect(await s.loginAdmin(kAdminEmail, 'wrong'), isNotNull);
     expect(await s.loginAdmin(' $kAdminEmail ', ''), isNotNull);
     expect(s.isAdmin, isFalse);
-    expect(isAdminCredentials('someone@else.ly', 'wrong'), isFalse);
   });
 
   test('added site is live and survives reload', () async {

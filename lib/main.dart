@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -710,17 +709,11 @@ class ErthLogo extends StatelessWidget {
 
 enum UserRole { tourist, expert, admin }
 
-// System administrator credentials. Checked on-device (works offline, no
-// network round-trip). Only the SHA-256 of the password ships in the public
-// web bundle. Production admin access should also be enforced server side
-// (e.g. a Supabase `role = 'admin'` claim checked by RLS policies).
+// System administrator account. Admin sign-in is verified by Supabase Auth
+// only: an earlier on-device fallback shipped an unsalted SHA-256 of the
+// password in the public web bundle (crackable offline) and let anyone who
+// blocked the network open the admin screens.
 const kAdminEmail = 'salemgresa8@gmail.com';
-const _kAdminPassSha256 =
-    '9b9b23a680b65b2476bcdb9b2c0134c67622104e438ea6cee73b5143156019e1';
-
-bool isAdminCredentials(String mail, String password) =>
-    mail.trim().toLowerCase() == kAdminEmail &&
-    sha256.convert(utf8.encode(password)).toString() == _kAdminPassSha256;
 
 enum Preservation { good, needsCare, underTreatment, critical }
 
@@ -1930,10 +1923,8 @@ class AppState extends ChangeNotifier {
   }
 
   // ── auth ──
-  /// Admin sign-in. Verifies against the real Supabase account for
-  /// [kAdminEmail] when the backend is reachable; falls back to the local
-  /// client-side credential check (see [kAdminEmail]) only when Supabase
-  /// cannot be reached at all, so the demo/offline path keeps working.
+  /// Admin sign-in, verified against the real Supabase account for
+  /// [kAdminEmail]. Needs the backend: there is no offline admin path.
   Future<String?> loginAdmin(String mail, String password) async {
     final c = _client;
     if (c != null) {
@@ -1956,14 +1947,11 @@ class AppState extends ChangeNotifier {
       } on AuthException catch (e) {
         return e.message;
       } catch (e) {
-        debugPrint('[ERTH] admin login via Supabase unreachable, falling back: $e');
+        debugPrint('[ERTH] admin login: Supabase unreachable: $e');
       }
     }
-    if (!isAdminCredentials(mail, password)) {
-      return t('بيانات مدير النظام غير صحيحة', 'Invalid administrator credentials');
-    }
-    _enterAdmin();
-    return null;
+    return t('دخول مدير النظام يحتاج اتصالًا بالخادم. تحقّق من الإنترنت ثم أعد المحاولة.',
+        'Administrator sign-in needs the server. Check your connection and try again.');
   }
 
   void _enterAdmin() => _enter(

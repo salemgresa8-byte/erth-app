@@ -56,3 +56,9 @@ create table if not exists public.chat_cache (
 );
 alter table public.chat_cache enable row level security;
 revoke all on public.chat_cache from anon, authenticated;
+
+-- Anonymous visitors never need these (both act on the signed-in user).
+revoke execute on function public.delete_user() from public, anon;
+revoke execute on function public.is_expert() from public, anon;
+grant execute on function public.delete_user() to authenticated;
+grant execute on function public.is_expert() to authenticated;

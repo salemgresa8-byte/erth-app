@@ -1,5 +1,17 @@
 # Cloudflare Pages: always revalidate the entry files; versioned URLs
 # (?v=<build>) make each release fetch fresh JS.
+
+# Security headers for every page. (No CSP: Flutter's CanvasKit needs
+# wasm/eval from gstatic, so a strict policy would break rendering.)
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(self), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/assets/guides/*
+  Cache-Control: public, max-age=604800
 /
   Cache-Control: no-cache
 /index.html
