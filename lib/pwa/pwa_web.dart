@@ -12,6 +12,8 @@ external bool get _onLine;
 external JSPromise<JSString> _install();
 @JS('erthSpeak')
 external bool _speak(String text, String lang, String persona);
+@JS('erthPlayAudioB64')
+external bool _playAudioB64(String b64);
 @JS('erthStopAudio')
 external void _stopAudio();
 @JS('erthPreloadVoices')
@@ -67,6 +69,10 @@ bool ttsIsSpeaking() => _safe(() => _isSpeaking());
 /// so mobile browsers treat the speech as user-initiated.
 bool ttsSpeak(String text, {required String lang, required String persona}) =>
     _safe(() => _speak(text, lang, persona));
+
+/// Plays an MP3 (base64-encoded) through the shared audio/speech state, so
+/// erthIsSpeaking()/erthStopAudio() work the same as for ttsSpeak.
+bool ttsPlayAudioB64(String base64Mp3) => _safe(() => _playAudioB64(base64Mp3));
 
 void ttsStop() {
   try {

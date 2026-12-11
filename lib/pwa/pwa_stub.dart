@@ -11,5 +11,6 @@ Future<String> pwaShare(String text) async => 'unavailable';
 bool ttsIsSpeaking() => false;
 bool ttsSpeak(String text, {required String lang, required String persona}) =>
     false;
+bool ttsPlayAudioB64(String base64Mp3) => false;
 void ttsStop() {}
 void ttsPreload() {}

@@ -168,12 +168,17 @@
     })();
   </script>
   <script>
-    // ── Guide voice narration (التعليق الصوتي): browser speechSynthesis ──
-    // Free, on-device, no API key. erthSpeak returns false when the browser
-    // has no speech engine, so the app can say so in Arabic.
+    // ── Guide voice narration (التعليق الصوتي) ──
+    // Two engines, sharing one speaking/stop state:
+    //  1) erthPlayAudioB64: MP3 from the server's free `tts` Edge Function
+    //     (Microsoft Edge neural voices — no API key, no cost). Preferred:
+    //     far fewer Arabic pronunciation errors than the on-device engine.
+    //  2) erthSpeak: the browser's built-in speechSynthesis. Free, on-device,
+    //     no API key — kept as the fallback when the server is unreachable.
     (function () {
       var synth = window.speechSynthesis;
       var speaking = false, token = 0, unlocked = false;
+      var audioEl = null;
       function clean(text) {
         var s = String(text || "");
         try { s = s.replace(/\p{Extended_Pictographic}|️|‍/gu, " "); } catch (e) {}
@@ -186,11 +191,20 @@
         var exact = vs.filter(function (v) { return (v.lang || "").toLowerCase().indexOf(lang) === 0; });
         return exact[0] || null;
       }
-      // iOS Safari: the first utterance must start inside a user gesture.
+      // iOS Safari only allows audio to start inside a user gesture. The
+      // server reply to erthPlayAudioB64 arrives after an async fetch (so
+      // outside the gesture), so we "warm up" one <audio> element with a
+      // silent clip on the very first tap; that same element can then be
+      // reused for later async playback.
+      var SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQQAAAAAAAAA";
       function unlock() {
-        if (unlocked || !synth) return;
+        if (unlocked) return;
         unlocked = true;
-        try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } catch (e) {}
+        try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; if (synth) synth.speak(u); } catch (e) {}
+        try {
+          audioEl = new Audio(SILENT_WAV);
+          audioEl.play().catch(function () {});
+        } catch (e) {}
       }
       ["pointerdown", "touchend", "click"].forEach(function (ev) {
         document.addEventListener(ev, unlock, true);
@@ -200,9 +214,27 @@
         token++;
         speaking = false;
         try { if (synth) synth.cancel(); } catch (e) {}
+        try { if (audioEl) { audioEl.pause(); audioEl.removeAttribute("src"); } } catch (e) {}
       };
       window.erthIsSpeaking = function () { return speaking; };
       window.erthPreloadVoices = function () { try { if (synth) synth.getVoices(); } catch (e) {} };
+      // Plays an MP3 returned as base64 by the `tts` Edge Function. Returns
+      // false (caller then falls back to erthSpeak) when nothing could play.
+      window.erthPlayAudioB64 = function (b64) {
+        window.erthStopAudio();
+        var tok = token;
+        try {
+          var el = audioEl || new Audio();
+          audioEl = el;
+          el.src = "data:audio/mpeg;base64," + b64;
+          el.onended = function () { if (tok === token) speaking = false; };
+          el.onerror = function () { if (tok === token) speaking = false; };
+          var p = el.play();
+          if (p && p.catch) p.catch(function () { if (tok === token) speaking = false; });
+          speaking = true;
+          return true;
+        } catch (e) { return false; }
+      };
       window.erthSpeak = function (text, lang, persona) {
         if (!synth || typeof SpeechSynthesisUtterance === "undefined") return false;
         unlock();

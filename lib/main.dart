@@ -5502,7 +5502,20 @@ class _ChatSheetState extends State<ChatSheet> {
   /// [quiet]: automatic narration stays silent when unsupported; a tap on
   /// the listen button explains why nothing plays.
   void _speak(String text, GuideId id, {int? idx, bool quiet = false}) {
-    if (!ttsSpeak(text, lang: s.lang, persona: id.name)) {
+    unawaited(_startSpeaking(text, id, idx: idx, quiet: quiet));
+  }
+
+  /// Prefers the server's free neural-voice narration (far fewer Arabic
+  /// mispronunciations); falls back to the on-device browser voice when the
+  /// backend is unreachable or not configured, exactly as before.
+  Future<void> _startSpeaking(String text, GuideId id,
+      {int? idx, bool quiet = false}) async {
+    var started = false;
+    if (kBackendConfigured && deviceOnline()) {
+      started = await _speakViaServer(text, id);
+    }
+    if (!started) started = ttsSpeak(text, lang: s.lang, persona: id.name);
+    if (!started) {
       if (!quiet && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(s.t('النطق الصوتي غير متاح في هذا المتصفح.',
@@ -5510,6 +5523,7 @@ class _ChatSheetState extends State<ChatSheet> {
       }
       return;
     }
+    if (!mounted) return;
     setState(() {
       speaking = true;
       _speakingIdx = idx;
@@ -5530,6 +5544,29 @@ class _ChatSheetState extends State<ChatSheet> {
         });
       }
     });
+  }
+
+  /// Calls the `tts` Edge Function (free Microsoft Edge neural voices) and
+  /// plays the returned MP3. Returns false on any failure so the caller
+  /// falls back to the browser voice instead of narrating nothing.
+  Future<bool> _speakViaServer(String text, GuideId id) async {
+    try {
+      final r = await http
+          .post(Uri.parse(_fnUrl('tts')),
+              headers: _fnHeaders,
+              body: jsonEncode({'text': text, 'lang': s.lang, 'persona': id.name}))
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode != 200) {
+        debugPrint('[ERTH] tts function -> ${r.statusCode} ${r.body}');
+        return false;
+      }
+      final audio = jsonDecode(utf8.decode(r.bodyBytes))['audio'];
+      if (audio is! String || audio.isEmpty) return false;
+      return ttsPlayAudioB64(audio);
+    } catch (e) {
+      debugPrint('[ERTH] tts function failed: $e');
+      return false;
+    }
   }
 
   void _stopSpeaking() {
