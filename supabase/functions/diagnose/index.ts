@@ -46,6 +46,91 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+// ── Abuse guard (same block in chat / tts / diagnose) ───────────────────────
+// 1) Browsers on other websites are refused (Origin allow-list). Requests
+//    without an Origin (scripts, native apps) still go through 2).
+// 2) Per-IP limits: a cheap in-memory burst check per isolate, then an
+//    hourly counter in Postgres (public.fn_rate_hit, service role only).
+//    IPs are stored only as a truncated SHA-256 hash.
+// The guard fails open if the database is unreachable, so an outage of the
+// counter never takes the feature down.
+const ALLOWED_ORIGINS = [
+  /^https:\/\/(www\.)?ert\.ly$/,
+  /^https:\/\/([a-z0-9-]+\.)?ert-ly\.pages\.dev$/,
+  /^https:\/\/erth-app\.surge\.sh$/,
+  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
+];
+const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SB_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const burst = new Map<string, { t: number; n: number }>();
+
+function originOk(req: Request): boolean {
+  const o = req.headers.get("origin");
+  return !o || ALLOWED_ORIGINS.some((r) => r.test(o));
+}
+
+function clientIp(req: Request): string {
+  return (
+    req.headers.get("cf-connecting-ip") ||
+    req.headers.get("x-forwarded-for")?.split(",")[0] ||
+    "unknown"
+  ).trim();
+}
+
+async function sha256Hex(s: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function sbHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  return { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, ...extra };
+}
+
+/** Increments and returns the counter for [bucket] in the current window. */
+async function rateHit(bucket: string, windowSecs: number): Promise<number> {
+  if (!SB_URL || !SB_KEY) return 0;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/fn_rate_hit`, {
+      method: "POST",
+      headers: sbHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ p_bucket: bucket, p_window_secs: windowSecs }),
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!r.ok) {
+      console.error("guard: rate rpc", r.status);
+      return 0;
+    }
+    const n = await r.json();
+    return typeof n === "number" ? n : 0;
+  } catch (e) {
+    console.error("guard:", String(e));
+    return 0;
+  }
+}
+
+/** null when the request may proceed, otherwise the refusal to send. */
+async function guard(
+  req: Request,
+  fn: string,
+  perMinute: number,
+  perHour: number,
+): Promise<Response | null> {
+  if (!originOk(req)) return json({ error: "forbidden_origin" }, 403);
+  const ip = clientIp(req);
+  const now = Date.now();
+  const b = burst.get(ip);
+  if (!b || now - b.t > 60_000) {
+    if (burst.size > 5000) burst.clear();
+    burst.set(ip, { t: now, n: 1 });
+  } else if (++b.n > perMinute) {
+    return json({ error: "rate_limited" }, 429);
+  }
+  const n = await rateHit(`${fn}:${(await sha256Hex(ip)).slice(0, 24)}`, 3600);
+  if (n > perHour) return json({ error: "rate_limited" }, 429);
+  return null;
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
 function systemPrompt(lang: "ar" | "en"): string {
   const language = lang === "ar" ? "Modern Standard Arabic" : "English";
   return `You are a cultural-heritage conservation assistant. You look at ONE photo of an artifact or monument and write a short, practical condition report for a restorer.
@@ -132,6 +217,9 @@ Deno.serve(async (req) => {
 
   const key = Deno.env.get("OPENROUTER_API_KEY");
   if (!key) return json({ error: "not_configured" }, 503);
+
+  const refused = await guard(req, "diagnose", 10, 60);
+  if (refused) return refused;
 
   let body: { image?: unknown; mime?: unknown; lang?: unknown };
   try {

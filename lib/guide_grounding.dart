@@ -5,7 +5,7 @@ part of 'main.dart';
 // the entries a question is about, send their text as a REFERENCE block, and
 // instruct the model to answer from it alone — or to say it doesn't know.
 
-const int _kRefBudget = 4500; // chars; the chat function caps each message
+const int _kRefBudget = 4600; // chars; the chat function caps each message at 6000
 
 String _norm(String s) {
   var t = s.toLowerCase();
@@ -64,8 +64,63 @@ bool _close(String a, String b) {
   return edits + (a.length - i) + (b.length - j) <= 1;
 }
 
-int _hits(Set<String> q, Set<String> words) =>
-    q.where((t) => words.any((w) => _close(t, w))).length;
+/// Arabic possessive/object pronoun endings: قوسك → قوس, مدينتي → مدينت.
+const _kSuffixes = ['كما', 'هما', 'كم', 'هم', 'كن', 'هن', 'نا', 'ها', 'ك', 'ه', 'ي'];
+
+/// [t] is [w] plus a pronoun ending ("your arch" → "arch").
+bool _withSuffix(String t, String w) {
+  if (w.length < 3 || !t.startsWith(w)) return false;
+  final rest = t.substring(w.length);
+  return _kSuffixes.contains(rest);
+}
+
+int _hits(Set<String> q, Set<String> words) => q
+    .where((t) => words.any((w) => _close(t, w) || _withSuffix(t, w)))
+    .length;
+
+/// The question speaks to the guide directly (you / your / قوسك / عنك).
+bool _addressesGuide(String question) {
+  final n = _norm(question);
+  if (RegExp(r'\b(you|your|yours|yourself)\b').hasMatch(n)) return true;
+  for (final w in n.split(RegExp(r'\s+'))) {
+    if (w == 'انت' || w == 'انتي' || w == 'نفسك' || w == 'عنك' || w == 'لك') return true;
+    if (w.length >= 4 && w.endsWith('ك') && !w.endsWith('لك')) return true;
+  }
+  return false;
+}
+
+/// Catalog entries about the guide persona itself, always sent so questions
+/// like "who are you?" or "tell me about your arch" are answerable.
+const _kPersonaSites = {
+  GuideId.severus: ['severus', 'severus_arch'],
+  GuideId.medusa: ['medusa', 'severan_forum'],
+};
+
+/// [guideSources] plus the active guide's own entries. When the question
+/// speaks to the guide ("your arch", "who are you?") its own entries come
+/// first, so the reference budget never cuts them off; otherwise its short
+/// biography follows the entries the question names.
+List<HeritageSite> guideSourcesFor(
+    GuideId guide, String question, List<HeritageSite> sites) {
+  final named = guideSources(question, sites);
+  final ids = _kPersonaSites[guide]!;
+  HeritageSite? byId(String id) {
+    for (final x in sites) {
+      if (x.id == id) return x;
+    }
+    return null;
+  }
+
+  final own = [for (final id in ids) byId(id)].whereType<HeritageSite>().toList();
+  final ordered = _addressesGuide(question)
+      ? [...own.reversed, ...named] // monument, biography, then the rest
+      : [...named, ...own.take(1)];
+  final out = <HeritageSite>[];
+  for (final x in ordered) {
+    if (!out.any((y) => y.id == x.id)) out.add(x);
+  }
+  return out;
+}
 
 /// Catalog entries the question is about, best first (at most [max]).
 List<HeritageSite> guideSources(String question, List<HeritageSite> sites, {int max = 2}) {
@@ -105,12 +160,27 @@ String siteReference(HeritageSite x, bool ar) {
   return b.toString();
 }
 
+/// One line per catalog entry (name — region). Sent when a question names
+/// no entry, so general questions ("which sites are in the south?", "what
+/// can I see in Cyrene?") are still answered from the app's own list.
+String catalogIndex(List<HeritageSite> sites, bool ar) {
+  final b = StringBuffer(ar
+      ? 'قائمة مواقع التطبيق وقطعه (الاسم — المكان):\n'
+      : "The app's sites and pieces (name — place):\n");
+  for (final x in sites) {
+    b.writeln('- ${x.name(ar)} — ${x.region(ar)}');
+  }
+  return b.toString();
+}
+
 String guideReference(List<HeritageSite> hits, bool ar, {String extra = ''}) {
   final b = StringBuffer();
+  // Extra notes (conservation answers) are short and specific: first, so the
+  // budget below never cuts them.
+  if (extra.isNotEmpty) b.writeln(extra);
   for (final x in hits) {
     b.writeln(siteReference(x, ar));
   }
-  if (extra.isNotEmpty) b.writeln(extra);
   final s = b.toString().trim();
   return s.length > _kRefBudget ? s.substring(0, _kRefBudget) : s;
 }
@@ -121,6 +191,7 @@ String groundedSystemPrompt({
   required String reference,
   required bool ar,
   required String langName,
+  String style = '',
 }) {
   final unknownAr = 'لا تتوفر لديّ معلومات موثّقة عن ذلك في محتوى التطبيق.';
   const unknownEn = "I don't have verified information about that in the app's content.";
@@ -130,7 +201,8 @@ String groundedSystemPrompt({
         '1) أجب فقط بالمعلومات الواردة نصًّا في «المرجع» أدناه. لا تُضِف أي اسم أو تاريخ أو مكان أو حدث غير مذكور فيه، ولا تستنتج ما ليس فيه.\n'
         '2) إذا غطّى المرجع جزءًا من السؤال فأجب عن هذا الجزء منه، وقل إن الباقي غير متوفر في محتوى التطبيق. وإذا لم يكن في المرجع شيء ذو صلة، أو كان فارغًا، فأجب بهذه الجملة فقط: «$unknownAr» ثم اقترح سؤالًا عن أحد مواقع التطبيق.\n'
         '3) اكتب بعربية فصحى سليمة وبسيطة، بإيجاز (أقل من 120 كلمة)، نصًّا عاديًا بلا تنسيق Markdown، وراجع الإملاء.\n'
-        '4) يمكنك التحدث بصيغة المتكلم بأسلوب الشخصية، لكن الحقائق كلها من المرجع.\n\n'
+        '4) يمكنك التحدث بصيغة المتكلم بأسلوب الشخصية، لكن الحقائق كلها من المرجع.\n'
+        '${style.isEmpty ? '' : '5) $style\n'}\n'
         'المرجع:\n${reference.isEmpty ? '(فارغ)' : reference}';
   }
   return 'You are $guideName, a guide in the ERT Libyan heritage app.\n'
@@ -138,6 +210,7 @@ String groundedSystemPrompt({
       '1) Answer ONLY with facts stated in the REFERENCE below. Do not add any name, date, place or event that is not in it, and do not infer beyond it.\n'
       '2) If the REFERENCE covers part of the question, answer that part from it and say the rest is not in the app\'s content. If nothing in the REFERENCE is relevant, or it is empty, reply only: "$unknownEn" (translated into $langName), then suggest asking about one of the app\'s sites.\n'
       '3) Write correct, simple $langName, concisely (under 120 words), as plain text without Markdown, and check your spelling.\n'
-      '4) You may speak in the first person in character, but every fact must come from the REFERENCE.\n\n'
+      '4) You may speak in the first person in character, but every fact must come from the REFERENCE.\n'
+      '${style.isEmpty ? '' : '5) $style\n'}\n'
       'REFERENCE:\n${reference.isEmpty ? '(empty)' : reference}';
 }

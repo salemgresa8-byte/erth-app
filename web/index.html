@@ -145,8 +145,9 @@
       }
     } catch (e) {}
 
-    // Keep the splash up for at least 3s, then fade out on Flutter's first
-    // frame and remove it.
+    // Keep the splash up for at least 1.5s (long enough to read the logo,
+    // short enough not to feel slow), then fade out on Flutter's first frame
+    // and remove it.
     var splashStartTime = Date.now();
     (function () {
       var el = document.getElementById('ert-splash');
@@ -161,7 +162,7 @@
         setTimeout(drop, 500);
       }
       addEventListener('flutter-first-frame', function () {
-        var remaining = Math.max(0, 3000 - (Date.now() - splashStartTime));
+        var remaining = Math.max(0, 1500 - (Date.now() - splashStartTime));
         setTimeout(exit, remaining);
       }, { once: true });
       setTimeout(exit, 20000); // safety net for a stalled engine
@@ -170,8 +171,8 @@
   <script>
     // ── Guide voice narration (التعليق الصوتي) ──
     // Two engines, sharing one speaking/stop state:
-    //  1) erthPlayAudioB64: MP3 from the server's free `tts` Edge Function
-    //     (Microsoft Edge neural voices — no API key, no cost). Preferred:
+    //  1) erthPlayAudioB64: MP3 from the server's `tts` Edge Function
+    //     (ElevenLabs native-Arabic voices, key kept server-side). Preferred:
     //     far fewer Arabic pronunciation errors than the on-device engine.
     //  2) erthSpeak: the browser's built-in speechSynthesis. Free, on-device,
     //     no API key — kept as the fallback when the server is unreachable.

@@ -444,7 +444,8 @@ String personaTitle(String key) {
 
 // ─────────────────────────── Language selector ──────────────────────────────
 
-/// `🌐 العربية` pill that opens the 8-language picker.
+/// Icon-only language button (the "文A" translate glyph) that opens the
+/// 8-language picker.
 class LanguagePill extends StatelessWidget {
   final AppState state;
   const LanguagePill({super.key, required this.state});
@@ -452,20 +453,26 @@ class LanguagePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Tooltip(
-        message: 'اللغات / Languages',
-        child: OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            shape: const StadiumBorder(),
-            side: BorderSide(color: kGold.withValues(alpha: 0.5)),
-            minimumSize: const Size(52, 34),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+        message: 'اللغات / Languages — ${langNative(state.lang)}',
+        child: Semantics(
+          button: true,
+          label: 'اللغات / Languages',
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => showLanguagePicker(context, state),
+            child: Container(
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: kGold.withValues(alpha: 0.5)),
+              ),
+              child: Icon(Icons.translate, size: 16, color: inkGold),
+            ),
           ),
-          onPressed: () => showLanguagePicker(context, state),
-          icon: Icon(Icons.language, size: 18, color: inkGold),
-          label: Text(langNative(state.lang),
-              style: TextStyle(fontWeight: FontWeight.w700, color: inkBody)),
         ),
       ),
     );

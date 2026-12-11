@@ -27,3 +27,6 @@ supabase/functions/.env
 
 # Supabase CLI local state
 supabase/.temp/
+
+# Wrangler (Cloudflare) local state
+.wrangler/

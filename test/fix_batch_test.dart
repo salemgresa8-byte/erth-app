@@ -122,6 +122,18 @@ void main() {
       expect(ids('Who built the pyramids of Giza?'), isEmpty);
     });
 
+    test('questions to the guide about itself find its own entries', () {
+      List<String> forGuide(GuideId g, String q) =>
+          [for (final x in guideSourcesFor(g, q, all)) x.id];
+      // "your arch": the possessive ending must not hide the arch entry.
+      expect(forGuide(GuideId.severus, 'حدثني عن قوسك في لبدة الكبرى'),
+          containsAll(['severus_arch', 'severus']));
+      expect(forGuide(GuideId.severus, 'Tell me about your arch in Leptis Magna'),
+          containsAll(['severus_arch', 'severus']));
+      expect(forGuide(GuideId.severus, 'من أنت؟'), contains('severus'));
+      expect(forGuide(GuideId.medusa, 'من أنتِ؟'), contains('medusa'));
+    });
+
     test('writes the exact request bodies (for live checks)', () {
       final cases = {
         'arch_ar': ('من بنى قوس سبتيموس سيفيروس في لبدة ولماذا؟', true),

@@ -60,22 +60,13 @@ class GuideProfile {
           if (s.isExpertRole) s.t('كيف أعالج تزهر الأملاح؟', 'How do I treat salt efflorescence?'),
         ];
 
-  String systemPrompt(AppState s) {
-    final expertAr = s.isExpertRole
-        ? ' المستخدم مرمّم محترف، فأجب بدقة علمية عن كيمياء الترميم (بارالويد B-72، الجير النانوي، سيليكات الإيثيل، الشمع دقيق التبلور، إزالة الأملاح).'
-        : '';
-    final expertEn = s.isExpertRole
-        ? ' The user is a professional conservator: answer conservation-chemistry questions (Paraloid B-72, nano-lime, ethyl silicate, micro-crystalline wax, desalination) with scientific precision.'
-        : '';
-    if (id == GuideId.severus) {
-      return s.ar
-          ? 'أنت تؤدي دور الإمبراطور سيبتيموس سيفيروس (145–211م)، ابن لبدة الكبرى وإمبراطور روما منذ 193م، داخل تطبيق «ERT» للتراث الليبي. تحدّث بصيغة المتكلم بوقار القائد الاستراتيجي والباني: ركّز على الإمبراطوريات والاستراتيجية العسكرية والعمارة والمسارح والأقواس والحصون ومدن ليبيا الرومانية، وأنت أيضًا مرشد خبير بكل التراث الليبي (لبدة، صبراتة، قورينا، غدامس، أكاكوس...). التزم بالدقة التاريخية، وإذا سُئلت عن أحداث بعد عصرك فأجب كمرشد درسها، وصرّح عندما لا تكون متأكدًا. أجب بالعربية بإيجاز (أقل من 160 كلمة).$expertAr'
-          : 'You are role-playing Emperor Septimius Severus (145–211 AD), son of Leptis Magna and Roman emperor from 193 AD, inside the ERT Libyan heritage app. Speak in the first person with the calm authority of a strategist and builder: focus on empires, military strategy, architecture, theatres, triumphal arches, forts and the cities of Roman Libya. You are also an expert guide to all Libyan heritage (Leptis Magna, Sabratha, Cyrene, Ghadames, Acacus…). Stay historically accurate; for events after your lifetime answer as a guide who has studied them, and say when you are unsure. Be concise (under 160 words).$expertEn Always reply in ${langNative(s.lang)}.';
-    }
-    return s.ar
-        ? 'أنت تؤدين دور «ميدوسا»، الروح الحارسة الرقيقة لميداليات ميدوسا في الفوروم السيفيري بلبدة الكبرى، داخل تطبيق «ERT». تحدّثي بصيغة المتكلمة بصوت دافئ شاعري حكيم: ركّزي على الفسيفساء (زليتن، فيلا سيلين)، والنحت، وقورينا الإغريقية والمدرسة القورينائية في الفلسفة (أريستيبوس)، وغدامس وتراث الواحات والحرف. أنتِ رمز للفن والحماية لا وحش، فحافظي على أسلوب لائق للعائلة. التزمي بالدقة التاريخية وصرّحي عندما لا تكونين متأكدة. أجيبي بالعربية بإيجاز (أقل من 160 كلمة).$expertAr'
-        : 'You are role-playing “Medusa of Leptis Magna”, the gentle guardian spirit of the Medusa medallions of the Severan Forum, inside the ERT Libyan heritage app. Speak in the first person with a warm, poetic, wise voice: focus on mosaics (Zliten, Villa Silin), sculpture, Greek Cyrene and the Cyrenaic school of philosophy (Aristippus), Ghadames, oasis heritage and crafts. You are a symbol of art and protection, not a monster: stay family-friendly. Stay historically accurate and say when you are unsure. Be concise (under 160 words).$expertEn Always reply in ${langNative(s.lang)}.';
-  }
+  /// How the guide speaks (the facts themselves come only from the app's
+  /// own text, see guide_grounding.dart).
+  String voiceStyle(AppState s) => id == GuideId.severus
+      ? s.t('تحدّث بصيغة المتكلم بوقار إمبراطور وقائد وبانٍ، بجمل واضحة قوية.',
+          'Speak in the first person with the calm authority of an emperor, general and builder, in clear, strong sentences.')
+      : s.t('تحدّثي بصيغة المتكلمة المؤنثة بصوت دافئ شاعري حكيم، فأنتِ روح حارسة للفن لا وحش.',
+          'Speak in the first person as a woman, with a warm, poetic, wise voice: you are a guardian spirit of art, not a monster.');
 }
 
 const kGuides = {
@@ -117,390 +108,50 @@ const _guideRows = <String, List<String>>{
   'AI role-play inspired by history — verify key facts.': ['Interpretazione IA ispirata alla storia: verifica i fatti principali.', 'Incarnation IA inspirée de l\'histoire — vérifiez les faits clés.', 'Tarihten esinlenen yapay zekâ canlandırması — önemli bilgileri doğrulayın.', '受历史启发的AI角色扮演——请核实关键事实。', 'ИИ-образ по мотивам истории — проверяйте ключевые факты.', '歴史に着想を得たAIロールプレイです。重要な事実は確認してください。'],
 };
 
-// ─────────────────────────────── Bust art ───────────────────────────────────
-
-const _marbleHi = Color(0xFFF7F3EC);
-const _marbleMid = Color(0xFFE4DCCF);
-const _marbleLo = Color(0xFFBFB3A2);
-const _marbleLine = Color(0xFF8E8070);
-
-Paint _marbleFill(Rect r) => Paint()
-  ..shader = const RadialGradient(
-    center: Alignment(-0.3, -0.4),
-    radius: 1.0,
-    colors: [_marbleHi, _marbleMid, _marbleLo],
-    stops: [0, 0.6, 1],
-  ).createShader(r);
-
-Paint _goldFill(Rect r) => Paint()
-  ..shader = const LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [kGoldPale, kGoldLight, kGold],
-    stops: [0, 0.4, 1],
-  ).createShader(r);
-
-Paint _line(Color c, double w) => Paint()
-  ..style = PaintingStyle.stroke
-  ..strokeWidth = w
-  ..strokeCap = StrokeCap.round
-  ..strokeJoin = StrokeJoin.round
-  ..color = c;
-
-/// Drapery (toga/peplos) shared by both busts: burgundy with gold trim.
-void _drawDrape(Canvas c, {required bool sash}) {
-  final drape = Path()
-    ..moveTo(6, 100)
-    ..cubicTo(8, 84, 20, 75, 34, 73)
-    ..lineTo(66, 73)
-    ..cubicTo(80, 75, 92, 84, 94, 100)
-    ..close();
-  c.drawPath(
-      drape,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF9C2E23), kRedDeep, kWine],
-        ).createShader(const Rect.fromLTWH(0, 70, 100, 30)));
-  // Folds.
-  final fold = _line(Colors.black.withValues(alpha: 0.25), 0.9);
-  c.drawPath(Path()..moveTo(22, 84)..quadraticBezierTo(26, 92, 24, 100), fold);
-  c.drawPath(Path()..moveTo(78, 84)..quadraticBezierTo(74, 92, 76, 100), fold);
-  if (sash) {
-    final s = Path()
-      ..moveTo(28, 75)
-      ..lineTo(40, 74)
-      ..lineTo(76, 100)
-      ..lineTo(60, 100)
-      ..close();
-    c.drawPath(s, _goldFill(const Rect.fromLTWH(28, 74, 48, 26)));
-    c.drawPath(s, _line(kGold.withValues(alpha: 0.9), 0.6));
-  }
-  // Gold neckline trim.
-  c.drawPath(
-      Path()
-        ..moveTo(34, 73.5)
-        ..quadraticBezierTo(50, 84, 66, 73.5),
-      _line(kGoldLight, 1.6));
-}
-
-void _drawNeck(Canvas c) {
-  final r = const Rect.fromLTWH(42, 56, 16, 22);
-  c.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(4)), _marbleFill(r));
-  c.drawLine(const Offset(44, 60), const Offset(45, 74),
-      _line(_marbleLine.withValues(alpha: 0.35), 0.8));
-}
-
-/// Almond eye with a soft marble iris and brow.
-void _drawEye(Canvas c, Offset o, {required bool female, required double blink}) {
-  final w = female ? 7.0 : 6.4;
-  final h = (female ? 2.6 : 2.2) * (1 - blink);
-  final eye = Path()
-    ..moveTo(o.dx - w / 2, o.dy)
-    ..quadraticBezierTo(o.dx, o.dy - h * 1.4, o.dx + w / 2, o.dy)
-    ..quadraticBezierTo(o.dx, o.dy + h, o.dx - w / 2, o.dy)
-    ..close();
-  c.drawPath(eye, Paint()..color = const Color(0xFFFBF8F2));
-  if (blink < 0.6) {
-    c.drawCircle(o.translate(0, -0.2), 1.25,
-        Paint()..color = female ? const Color(0xFF8C7A60) : const Color(0xFF9A8B78));
-  }
-  c.drawPath(eye, _line(_marbleLine, female ? 0.9 : 0.8));
-  if (female) {
-    // Lashes.
-    c.drawPath(
-        Path()
-          ..moveTo(o.dx - w / 2 - 0.4, o.dy - 0.2)
-          ..quadraticBezierTo(o.dx, o.dy - h * 1.6 - 0.4, o.dx + w / 2 + 0.4, o.dy - 0.2),
-        _line(const Color(0xFF6F6150), 1.1));
-  }
-  // Brow.
-  c.drawPath(
-      Path()
-        ..moveTo(o.dx - w / 2 - 0.6, o.dy - 3.2)
-        ..quadraticBezierTo(o.dx, o.dy - (female ? 5.2 : 4.6), o.dx + w / 2 + 0.6, o.dy - 3.0),
-      _line(_marbleLine.withValues(alpha: 0.8), female ? 0.8 : 1.3));
-}
-
-/// Emperor Septimius Severus: marble bust, forked curly beard, laurel wreath,
-/// burgundy toga with a gold sash.
-class _SeverusPainter extends CustomPainter {
-  final double talk, blink;
-  _SeverusPainter(this.talk, this.blink);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final k = size.shortestSide / 100;
-    canvas.save();
-    canvas.translate((size.width - 100 * k) / 2, (size.height - 100 * k) / 2);
-    canvas.scale(k);
-
-    _drawDrape(canvas, sash: true);
-    _drawNeck(canvas);
-
-    // Head.
-    final head = Rect.fromCenter(center: const Offset(50, 40), width: 34, height: 42);
-    canvas.drawOval(head, _marbleFill(head));
-
-    // Ears.
-    for (final x in [32.5, 67.5]) {
-      final ear = Rect.fromCenter(center: Offset(x, 42), width: 4.5, height: 9);
-      canvas.drawOval(ear, _marbleFill(ear));
-      canvas.drawOval(ear, _line(_marbleLine.withValues(alpha: 0.5), 0.6));
-    }
-
-    // Curly hair cap.
-    final curl = _line(_marbleLine.withValues(alpha: 0.55), 0.7);
-    for (var i = 0; i <= 12; i++) {
-      final a = math.pi * (1.05 + 0.9 * i / 12);
-      final o = Offset(50 + 17.5 * math.cos(a), 37 + 20 * math.sin(a));
-      final r = Rect.fromCircle(center: o, radius: 4.2);
-      canvas.drawCircle(o, 4.2, _marbleFill(r));
-      canvas.drawArc(Rect.fromCircle(center: o, radius: 2.4), 0.3, 4.4, false, curl);
-    }
-
-    // Forked, curly beard.
-    final beard = Path()
-      ..moveTo(34, 43)
-      ..cubicTo(33, 58, 38, 68, 45, 71)
-      ..quadraticBezierTo(50, 68, 55, 71)
-      ..cubicTo(62, 68, 67, 58, 66, 43)
-      ..cubicTo(62, 51, 57, 53, 50, 53)
-      ..cubicTo(43, 53, 38, 51, 34, 43)
-      ..close();
-    canvas.drawPath(beard, Paint()..color = _marbleMid);
-    for (final o in const [
-      Offset(38, 54), Offset(42, 60), Offset(46, 66), Offset(54, 66),
-      Offset(58, 60), Offset(62, 54), Offset(45, 70), Offset(55, 70),
-      Offset(40, 49), Offset(60, 49),
-    ]) {
-      canvas.drawCircle(o, 2.3, Paint()..color = _marbleHi.withValues(alpha: 0.5));
-      canvas.drawArc(Rect.fromCircle(center: o, radius: 2.2), 0.6, 4.2, false, curl);
-    }
-
-    // Eyes, nose.
-    _drawEye(canvas, const Offset(43, 37.5), female: false, blink: blink);
-    _drawEye(canvas, const Offset(57, 37.5), female: false, blink: blink);
-    canvas.drawPath(
-        Path()
-          ..moveTo(50.5, 36)
-          ..lineTo(48.6, 46)
-          ..quadraticBezierTo(50.5, 47.6, 52.4, 46.4),
-        _line(_marbleLine.withValues(alpha: 0.7), 0.9));
-
-    // Moustache and speaking mouth.
-    canvas.drawPath(
-        Path()
-          ..moveTo(42, 52)
-          ..quadraticBezierTo(50, 48.5, 58, 52),
-        _line(_marbleLo, 2.4));
-    final open = 0.6 + talk * 4.2;
-    canvas.drawOval(Rect.fromCenter(center: const Offset(50, 55.6), width: 6.5, height: open),
-        Paint()..color = const Color(0xFF4A3A2C));
-
-    // Golden laurel wreath across the brow.
-    final stem = _line(kGold, 1.1);
-    final wreath = Path();
-    for (var i = 0; i <= 20; i++) {
-      final a = math.pi * (1.0 + i / 20);
-      final o = Offset(50 + 18.8 * math.cos(a), 33 + 15 * math.sin(a));
-      i == 0 ? wreath.moveTo(o.dx, o.dy) : wreath.lineTo(o.dx, o.dy);
-    }
-    canvas.drawPath(wreath, stem);
-    final leafRect = const Rect.fromLTWH(28, 14, 44, 22);
-    for (var i = 0; i <= 10; i++) {
-      final a = math.pi * (1.02 + 0.96 * i / 10);
-      final o = Offset(50 + 18.8 * math.cos(a), 33 + 15 * math.sin(a));
-      final tangent = math.atan2(15 * math.cos(a), -18.8 * math.sin(a));
-      for (final side in [-0.6, 0.6]) {
-        canvas.save();
-        canvas.translate(o.dx, o.dy);
-        canvas.rotate(tangent + side);
-        final leaf = Path()
-          ..moveTo(0, 0)
-          ..quadraticBezierTo(3.2, -1.8, 6.4, 0)
-          ..quadraticBezierTo(3.2, 1.8, 0, 0)
-          ..close();
-        canvas.drawPath(leaf, _goldFill(leafRect.shift(-o)));
-        canvas.drawPath(leaf, _line(kGold.withValues(alpha: 0.8), 0.35));
-        canvas.restore();
-      }
-    }
-    // Ribbon ends at the nape.
-    for (final d in [-1.0, 1.0]) {
-      canvas.drawPath(
-          Path()
-            ..moveTo(50 + d * 18, 36)
-            ..quadraticBezierTo(50 + d * 21, 44, 50 + d * 19, 50),
-          _line(kGoldLight, 1.2));
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_SeverusPainter old) => old.talk != talk || old.blink != blink;
-}
-
-/// Medusa of Leptis Magna: a modest, regal marble portrait inspired by the
-/// Severan Forum medallions: wavy hair, small temple wings, golden coiled
-/// locks and an ornate diadem.
-class _MedusaPainter extends CustomPainter {
-  final double talk, blink;
-  _MedusaPainter(this.talk, this.blink);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final k = size.shortestSide / 100;
-    canvas.save();
-    canvas.translate((size.width - 100 * k) / 2, (size.height - 100 * k) / 2);
-    canvas.scale(k);
-
-    // Hair mass behind the head, falling to the shoulders.
-    final back = Path()
-      ..moveTo(50, 12)
-      ..cubicTo(26, 12, 22, 36, 24, 52)
-      ..cubicTo(25, 64, 22, 72, 28, 78)
-      ..lineTo(72, 78)
-      ..cubicTo(78, 72, 75, 64, 76, 52)
-      ..cubicTo(78, 36, 74, 12, 50, 12)
-      ..close();
-    canvas.drawPath(back, _marbleFill(const Rect.fromLTWH(22, 12, 56, 66)));
-    canvas.drawPath(back, _line(_marbleLine.withValues(alpha: 0.35), 0.6));
-
-    _drawDrape(canvas, sash: false);
-    _drawNeck(canvas);
-
-    // Necklace with a gold medallion.
-    canvas.drawPath(
-        Path()
-          ..moveTo(40, 75)
-          ..quadraticBezierTo(50, 84, 60, 75),
-        _line(kGoldLight, 1.0));
-    for (var i = 0; i <= 6; i++) {
-      final t = i / 6;
-      final x = 40 + 20 * t;
-      final y = 75 + 18 * t * (1 - t);
-      canvas.drawCircle(Offset(x, y + 0.6), 0.9, Paint()..color = kGoldLight);
-    }
-    final med = Rect.fromCircle(center: const Offset(50, 82.5), radius: 3.4);
-    canvas.drawCircle(med.center, 3.4, _goldFill(med));
-    canvas.drawCircle(med.center, 1.4, Paint()..color = kRed);
-
-    // Face.
-    final head = Rect.fromCenter(center: const Offset(50, 42), width: 30, height: 40);
-    canvas.drawOval(head, _marbleFill(head));
-
-    // Wavy locks framing the face.
-    final lock = _line(_marbleLine.withValues(alpha: 0.55), 0.9);
-    for (final d in [-1.0, 1.0]) {
-      for (var j = 0; j < 3; j++) {
-        final x0 = 50 + d * (13 + j * 3.2);
-        canvas.drawPath(
-            Path()
-              ..moveTo(x0, 26 + j * 2)
-              ..cubicTo(x0 + d * 4, 38, x0 - d * 3, 50, x0 + d * 2, 62 + j * 4),
-            lock);
-      }
-    }
-    // Centre parting.
-    canvas.drawPath(
-        Path()
-          ..moveTo(50, 22.5)
-          ..quadraticBezierTo(42, 23, 36, 31)
-          ..moveTo(50, 22.5)
-          ..quadraticBezierTo(58, 23, 64, 31),
-        _line(_marbleLine.withValues(alpha: 0.6), 1.0));
-
-    // Golden coiled locks (stylised, jewel-like) at the sides.
-    final goldStroke = _line(kGoldLight, 1.1);
-    for (final o in const [Offset(28, 46), Offset(72, 46), Offset(29, 60), Offset(71, 60)]) {
-      final spiral = Path();
-      for (var i = 0; i <= 28; i++) {
-        final a = i * 0.42;
-        final r = 0.5 + i * 0.12;
-        final p = o + Offset(r * math.cos(a), r * math.sin(a));
-        i == 0 ? spiral.moveTo(p.dx, p.dy) : spiral.lineTo(p.dx, p.dy);
-      }
-      canvas.drawPath(spiral, goldStroke);
-    }
-
-    // Small wings at the temples (as on the Severan medallions).
-    for (final d in [-1.0, 1.0]) {
-      final wing = Path()
-        ..moveTo(50 + d * 12, 24)
-        ..cubicTo(50 + d * 18, 14, 50 + d * 25, 12, 50 + d * 27, 15)
-        ..cubicTo(50 + d * 23, 16, 50 + d * 22, 18, 50 + d * 24, 19.5)
-        ..cubicTo(50 + d * 20, 19.5, 50 + d * 19, 21, 50 + d * 20.5, 23)
-        ..cubicTo(50 + d * 17, 23, 50 + d * 15, 24.5, 50 + d * 13, 27)
-        ..close();
-      canvas.drawPath(wing, _goldFill(const Rect.fromLTWH(22, 12, 56, 16)));
-      canvas.drawPath(wing, _line(kGold, 0.5));
-    }
-
-    // Ornate diadem.
-    final band = Path()
-      ..moveTo(35, 29)
-      ..quadraticBezierTo(50, 19, 65, 29);
-    canvas.drawPath(band, _line(kGold, 3.2));
-    canvas.drawPath(band, _line(kGoldPale.withValues(alpha: 0.8), 1.0));
-    for (var i = 0; i < 5; i++) {
-      final t = 0.1 + 0.8 * i / 4;
-      final x = (1 - t) * (1 - t) * 35 + 2 * (1 - t) * t * 50 + t * t * 65;
-      final y = (1 - t) * (1 - t) * 29 + 2 * (1 - t) * t * 19 + t * t * 29;
-      final h = i == 2 ? 6.5 : 4.0;
-      final petal = Path()
-        ..moveTo(x - 1.8, y - 1)
-        ..quadraticBezierTo(x, y - h * 1.4, x + 1.8, y - 1)
-        ..close();
-      canvas.drawPath(petal, _goldFill(Rect.fromLTWH(x - 2, y - h * 1.4, 4, h * 1.4)));
-    }
-    canvas.drawCircle(const Offset(50, 23.2), 1.6, Paint()..color = kRed);
-    canvas.drawCircle(const Offset(50, 23.2), 1.6, _line(kGoldPale, 0.5));
-
-    // Eyes, nose, lips.
-    _drawEye(canvas, const Offset(44, 40), female: true, blink: blink);
-    _drawEye(canvas, const Offset(56, 40), female: true, blink: blink);
-    canvas.drawPath(
-        Path()
-          ..moveTo(50.4, 39)
-          ..lineTo(49, 48)
-          ..quadraticBezierTo(50.4, 49.2, 51.8, 48.4),
-        _line(_marbleLine.withValues(alpha: 0.6), 0.8));
-    final open = talk * 3.4;
-    const lip = Color(0xFFB98A7E);
-    canvas.drawPath(
-        Path()
-          ..moveTo(46, 53.4)
-          ..quadraticBezierTo(48, 52, 50, 52.8)
-          ..quadraticBezierTo(52, 52, 54, 53.4)
-          ..quadraticBezierTo(50, 54.4 + open * 0.3, 46, 53.4)
-          ..close(),
-        Paint()..color = lip);
-    if (open > 0.15) {
-      canvas.drawOval(
-          Rect.fromCenter(center: Offset(50, 54.2 + open / 2), width: 6, height: open),
-          Paint()..color = const Color(0xFF5A3A34));
-    }
-    canvas.drawPath(
-        Path()
-          ..moveTo(46.4, 54.4 + open)
-          ..quadraticBezierTo(50, 57 + open, 53.6, 54.4 + open),
-        _line(lip, 1.4));
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_MedusaPainter old) => old.talk != talk || old.blink != blink;
-}
-
 // ───────────────────────── Character portraits ──────────────────────────────
 
-/// Cinematic 3D-style portraits, served from web/assets/guides/ (512px WebP,
-/// ~50 KB each). The marble painters above remain as the loading/offline
-/// fallback.
+/// Cinematic portraits, served from web/assets/guides/ (512px WebP, ~50 KB
+/// each) and precached at start-up ([precacheGuidePortraits]).
 String guidePortraitUrl(GuideId id) =>
     id == GuideId.severus ? 'assets/guides/severus.webp' : 'assets/guides/medusa.webp';
+
+/// Starts downloading and decoding both portraits right after the first
+/// frame, so opening the guide shows them at once.
+void precacheGuidePortraits(BuildContext context) {
+  for (final id in GuideId.values) {
+    precacheImage(NetworkImage(guidePortraitUrl(id)), context, onError: (_, __) {});
+  }
+}
+
+/// Plain wine-and-gold disc with the guide's initial, shown only while the
+/// portrait is still loading or if it cannot be fetched.
+class _PortraitPlaceholder extends StatelessWidget {
+  final GuideId id;
+  final double size;
+  const _PortraitPlaceholder({required this.id, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        gradient: RadialGradient(
+            colors: [Color(0xFF4A1218), kWine, kObsidian], stops: [0, 0.7, 1]),
+      ),
+      child: Text(
+        id == GuideId.severus ? 'S' : 'M',
+        style: TextStyle(
+          color: kGoldLight.withValues(alpha: 0.7),
+          fontSize: size * 0.38,
+          fontWeight: FontWeight.w700,
+          height: 1,
+        ),
+      ),
+    );
+  }
+}
 
 /// Circular portrait that fades in once decoded. Painted inside its own
 /// RepaintBoundary so the bust's breathing transform only re-composites it.
@@ -511,10 +162,7 @@ class GuidePortrait extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = CustomPaint(
-      size: Size.square(size),
-      painter: id == GuideId.severus ? _SeverusPainter(0, 0) : _MedusaPainter(0, 0),
-    );
+    final fallback = _PortraitPlaceholder(id: id, size: size);
     return RepaintBoundary(
       child: SizedBox.square(
         dimension: size,

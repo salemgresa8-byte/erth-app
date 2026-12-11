@@ -2334,13 +2334,31 @@ class ErthApp extends StatefulWidget {
 class _ErthAppState extends State<ErthApp> {
   final _navKey = GlobalKey<NavigatorState>();
   Timer? _installTimer;
+  // The theme only depends on light/dark. Rebuilding it on every AppState
+  // change (each search keystroke, tab switch…) handed MaterialApp a new
+  // ThemeData and re-themed the whole tree, which made typing and tab
+  // switches stutter on phones.
+  ThemeData? _theme;
+  bool? _themeLight;
 
   AppState get state => widget.state;
+
+  ThemeData _themeFor(bool light) {
+    if (_theme == null || _themeLight != light) {
+      _theme = buildTheme();
+      _themeLight = light;
+    }
+    return _theme!;
+  }
 
   @override
   void initState() {
     super.initState();
     _installTimer = Timer(const Duration(milliseconds: 1500), _maybeShowInstall);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _navKey.currentContext;
+      if (ctx != null && ctx.mounted) precacheGuidePortraits(ctx);
+    });
   }
 
   @override
@@ -2369,7 +2387,7 @@ class _ErthAppState extends State<ErthApp> {
         title: 'ERT',
         debugShowCheckedModeBanner: false,
         scrollBehavior: const _ErthScrollBehavior(),
-        theme: buildTheme(),
+        theme: _themeFor(state.light),
         themeMode: ThemeMode.light,
         builder: (context, child) => Directionality(
           textDirection: state.ar ? TextDirection.rtl : TextDirection.ltr,
@@ -2399,28 +2417,9 @@ class _ErthScrollBehavior extends MaterialScrollBehavior {
 // Language + theme controls shared by the AppBar and the auth screen.
 List<Widget> topControls(BuildContext context, AppState s,
     {bool account = false}) {
-  final narrow = MediaQuery.of(context).size.width < 720;
-  final p = Pal.of(context);
+  // No download button up here: the install sheet appears once on first
+  // visit, and "Download app" stays available in Settings.
   return [
-    if (!pwaIsStandalone())
-      narrow
-          ? IconButton(
-              tooltip: s.t('تنزيل التطبيق', 'Download app'),
-              onPressed: () => installApp(context, s),
-              icon: Icon(Icons.download_for_offline, color: p.accent),
-            )
-          : Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: ActionChip(
-                avatar: const Icon(Icons.download, size: 18, color: Colors.black),
-                label: Text(s.t('تنزيل التطبيق', 'Download app'),
-                    style: const TextStyle(
-                        color: Colors.black, fontWeight: FontWeight.w700)),
-                backgroundColor: p.accent,
-                side: BorderSide.none,
-                onPressed: () => installApp(context, s),
-              ),
-            ),
     ..._langTheme(s),
     if (account)
       PopupMenuButton<String>(
@@ -2470,30 +2469,28 @@ class ThemeToggle extends StatelessWidget {
     final label = toLight
         ? s.t('الوضع النهاري', 'Light mode')
         : s.t('الوضع الليلي', 'Dark mode');
-    final wide = expanded || MediaQuery.of(context).size.width >= 720;
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 6),
       child: Tooltip(
         message: label,
-        child: TapScale(
-          onTap: s.toggleTheme,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            height: 34,
-            padding: EdgeInsets.symmetric(horizontal: wide ? 12 : 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(30),
-              gradient: toLight
-                  ? const LinearGradient(colors: [Color(0xFFDFB142), kGold])
-                  : const LinearGradient(colors: [Color(0xFF3A0D12), kWine]),
-              border: Border.all(color: kGold.withValues(alpha: 0.7)),
-              boxShadow: [
-                BoxShadow(
-                    color: kGold.withValues(alpha: 0.25), blurRadius: 10),
-              ],
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              AnimatedSwitcher(
+        child: Semantics(
+          button: true,
+          label: label,
+          child: TapScale(
+            onTap: s.toggleTheme,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              width: 30,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: toLight
+                    ? const LinearGradient(colors: [Color(0xFFDFB142), kGold])
+                    : const LinearGradient(colors: [Color(0xFF3A0D12), kWine]),
+                border: Border.all(color: kGold.withValues(alpha: 0.7)),
+              ),
+              child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
                 transitionBuilder: (c, a) => RotationTransition(
                     turns: Tween(begin: 0.6, end: 1.0).animate(a),
@@ -2501,19 +2498,11 @@ class ThemeToggle extends StatelessWidget {
                 child: Icon(
                   toLight ? Icons.wb_sunny_rounded : Icons.dark_mode_rounded,
                   key: ValueKey(toLight),
-                  size: 18,
+                  size: 16,
                   color: toLight ? const Color(0xFF2B0805) : kGoldLight,
                 ),
               ),
-              if (wide) ...[
-                const SizedBox(width: 6),
-                Text(label,
-                    style: appFont(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: toLight ? const Color(0xFF2B0805) : kGoldLight)),
-              ],
-            ]),
+            ),
           ),
         ),
       ),
@@ -5617,16 +5606,20 @@ class _ChatSheetState extends State<ChatSheet> {
   Future<_Msg> _ask(String q, GuideId id) async {
     // Grounded: the model may only use the app's own text about the sites
     // the question names (plus conservation notes for those questions).
-    final hits = guideSources(q, s.sites);
+    final named = guideSources(q, s.sites);
+    final hits = guideSourcesFor(id, q, s.sites);
     final local = _localAnswer(q);
     final generic =
         local.startsWith('يمكنني الحديث عن') || local.startsWith('I can talk about');
-    final conservation = hits.isEmpty && !generic ? local : '';
+    final conservation = named.isEmpty && !generic ? local : '';
+    final index = named.isEmpty && conservation.isEmpty ? catalogIndex(s.sites, s.ar) : '';
     final system = groundedSystemPrompt(
       guideName: kGuides[id]!.name(s),
-      reference: guideReference(hits, s.ar, extra: conservation),
+      reference: guideReference(hits, s.ar,
+          extra: [conservation, index].where((e) => e.isNotEmpty).join('\n')),
       ar: s.ar,
       langName: langNative(s.lang),
+      style: kGuides[id]!.voiceStyle(s),
     );
     final history = msgs
         .where((m) => !m.greeting)
