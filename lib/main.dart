@@ -716,7 +716,7 @@ enum UserRole { tourist, expert, admin }
 // (e.g. a Supabase `role = 'admin'` claim checked by RLS policies).
 const kAdminEmail = 'salemgresa8@gmail.com';
 const _kAdminPassSha256 =
-    '9e805bf928520f8f4ebefad328277980bf59f31504e794a21ebd8c64f3036197';
+    '9b9b23a680b65b2476bcdb9b2c0134c67622104e438ea6cee73b5143156019e1';
 
 bool isAdminCredentials(String mail, String password) =>
     mail.trim().toLowerCase() == kAdminEmail &&
@@ -1930,8 +1930,35 @@ class AppState extends ChangeNotifier {
   }
 
   // ── auth ──
-  /// Admin sign-in (demo, client-side credential check — see [kAdminEmail]).
-  String? loginAdmin(String mail, String password) {
+  /// Admin sign-in. Verifies against the real Supabase account for
+  /// [kAdminEmail] when the backend is reachable; falls back to the local
+  /// client-side credential check (see [kAdminEmail]) only when Supabase
+  /// cannot be reached at all, so the demo/offline path keeps working.
+  Future<String?> loginAdmin(String mail, String password) async {
+    final c = _client;
+    if (c != null) {
+      try {
+        final res =
+            await c.auth.signInWithPassword(email: mail, password: password);
+        if (mail.trim().toLowerCase() != kAdminEmail) {
+          await c.auth.signOut();
+          return t('هذا الحساب غير مخوّل كمدير نظام',
+              'This account is not authorized as system admin');
+        }
+        final meta = res.user?.userMetadata ?? {};
+        _enter(
+          mail: mail,
+          fullName: '${meta['full_name'] ?? t('مدير النظام', 'System admin')}',
+          r: UserRole.admin,
+          lic: '',
+        );
+        return null;
+      } on AuthException catch (e) {
+        return e.message;
+      } catch (e) {
+        debugPrint('[ERTH] admin login via Supabase unreachable, falling back: $e');
+      }
+    }
     if (!isAdminCredentials(mail, password)) {
       return t('بيانات مدير النظام غير صحيحة', 'Invalid administrator credentials');
     }
@@ -1945,7 +1972,8 @@ class AppState extends ChangeNotifier {
       r: UserRole.admin,
       lic: '');
 
-  Future<String?> login(String mail, String password) async {
+  Future<String?> login(String mail, String password, {String? username}) async {
+    final uname = username?.trim() ?? '';
     final c = _client;
     if (c != null) {
       try {
@@ -1954,7 +1982,9 @@ class AppState extends ChangeNotifier {
         final meta = res.user?.userMetadata ?? {};
         _enter(
           mail: mail,
-          fullName: '${meta['full_name'] ?? mail.split('@').first}',
+          fullName: uname.isNotEmpty
+              ? uname
+              : '${meta['full_name'] ?? mail.split('@').first}',
           r: meta['role'] == 'expert' ? UserRole.expert : UserRole.tourist,
           lic: '${meta['license'] ?? ''}',
           cityName: '${meta['city'] ?? city}',
@@ -1969,7 +1999,9 @@ class AppState extends ChangeNotifier {
     }
     _enter(
         mail: mail,
-        fullName: name.isNotEmpty && email == mail ? name : mail.split('@').first,
+        fullName: uname.isNotEmpty
+            ? uname
+            : (name.isNotEmpty && email == mail ? name : mail.split('@').first),
         r: role,
         lic: license,
         cityName: city,
@@ -2511,7 +2543,7 @@ class _AuthScreenState extends State<AuthScreen> {
   bool signup = false;
   bool busy = false;
   bool hide = true;
-  UserRole role = UserRole.tourist;
+  UserRole role = UserRole.expert;
   String? error;
 
   AppState get s => widget.state;
@@ -2536,19 +2568,13 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Future<void> _submit() async {
-    // Administrator credentials sign in immediately from any role/tab,
-    // fully offline (no Supabase round-trip, so no network timeouts).
-    if (isAdminCredentials(_email.text, _pass.text)) {
-      s.loginAdmin(_email.text, _pass.text);
-      return;
-    }
     if (!_formKey.currentState!.validate()) return;
     setState(() {
       busy = true;
       error = null;
     });
     final err = role == UserRole.admin
-        ? s.loginAdmin(_email.text.trim(), _pass.text)
+        ? await s.loginAdmin(_email.text.trim(), _pass.text)
         : signup
         ? await s.signUp(
             mail: _email.text.trim(),
@@ -2559,7 +2585,8 @@ class _AuthScreenState extends State<AuthScreen> {
             cityName: _city.text.trim(),
             spec: _spec.text.trim(),
           )
-        : await s.login(_email.text.trim(), _pass.text);
+        : await s.login(_email.text.trim(), _pass.text,
+            username: _name.text.trim());
     if (!mounted) return;
     setState(() {
       busy = false;
@@ -2653,10 +2680,6 @@ class _AuthScreenState extends State<AuthScreen> {
                                 showSelectedIcon: false,
                                 segments: [
                                   ButtonSegment(
-                                      value: UserRole.tourist,
-                                      icon: const Icon(Icons.hiking, size: 18),
-                                      label: Text(s.t('زائر / سائح', 'Visitor'))),
-                                  ButtonSegment(
                                       value: UserRole.expert,
                                       icon: const Icon(Icons.verified, size: 18),
                                       label: Text(
@@ -2700,16 +2723,14 @@ class _AuthScreenState extends State<AuthScreen> {
                                 ),
                               ],
                               const SizedBox(height: 14),
-                              if (signup) ...[
-                                TextFormField(
-                                  controller: _name,
-                                  validator: req,
-                                  decoration: InputDecoration(
-                                      labelText: s.t('الاسم الكامل', 'Full name'),
-                                      prefixIcon: const Icon(Icons.person_outline)),
-                                ),
-                                const SizedBox(height: 12),
-                              ],
+                              TextFormField(
+                                controller: _name,
+                                validator: req,
+                                decoration: InputDecoration(
+                                    labelText: s.t('اسم المستخدم', 'Username'),
+                                    prefixIcon: const Icon(Icons.person_outline)),
+                              ),
+                              const SizedBox(height: 12),
                               TextFormField(
                                 controller: _email,
                                 keyboardType: TextInputType.emailAddress,
