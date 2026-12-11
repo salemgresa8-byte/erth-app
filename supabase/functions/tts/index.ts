@@ -1,15 +1,18 @@
-// ERT — free voice-narration proxy (Supabase Edge Function, Deno).
+// ERT — voice-narration proxy (Supabase Edge Function, Deno).
 //
 // POST { text: string, lang?: string, persona?: string }
 // -> 200 { audio: "<base64 mp3>", voice: string }
 //
-// Uses Microsoft Edge's free "Read Aloud" neural voices via the
-// edge-tts-universal package — no API key, no account, no cost. This
-// replaces ElevenLabs (paid, credit-limited) for Medusa/Septimius narration
-// and gives far fewer Arabic mispronunciations than the on-device browser
-// voice the app falls back to when this function is unreachable.
-
-import { EdgeTTS } from "npm:edge-tts-universal@1.4.0";
+// Uses ElevenLabs text-to-speech (eleven_multilingual_v2, handles Arabic
+// well) with two curated voices from the project's ElevenLabs account:
+// one per guide persona. Key is held server-side (Supabase secret
+// ELEVENLABS_API_KEY) — never compiled into the app.
+//
+// Earlier attempt used Microsoft Edge's free "Read Aloud" voices
+// (edge-tts-universal over WebSocket), but Supabase's Deno Edge Runtime
+// doesn't fully support the Node http internals that package needs
+// (confirmed live: requests hung, logs showed "ClientRequest.options.
+// createConnection" not implemented), so that path never actually worked.
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -25,25 +28,17 @@ function json(body: unknown, status = 200): Response {
 }
 
 const MAX_CHARS = 2000;
+const ELEVEN_URL = "https://api.elevenlabs.io/v1/text-to-speech";
 
-// One Edge neural voice pair (female/male) per app language. Medusa reads
-// female; every other current guide (Septimius Severus, future ones) reads
-// male. Arabic uses Saudi voices: clear Modern Standard Arabic, the
-// register the guides' answers are written in.
-const VOICES: Record<string, { female: string; male: string }> = {
-  ar: { female: "ar-SA-ZariyahNeural", male: "ar-SA-HamedNeural" },
-  en: { female: "en-US-AriaNeural", male: "en-US-GuyNeural" },
-  fr: { female: "fr-FR-DeniseNeural", male: "fr-FR-HenriNeural" },
-  it: { female: "it-IT-ElsaNeural", male: "it-IT-DiegoNeural" },
-  tr: { female: "tr-TR-EmelNeural", male: "tr-TR-AhmetNeural" },
-  zh: { female: "zh-CN-XiaoxiaoNeural", male: "zh-CN-YunxiNeural" },
-  ru: { female: "ru-RU-SvetlanaNeural", male: "ru-RU-DmitryNeural" },
-  ja: { female: "ja-JP-NanamiNeural", male: "ja-JP-KeitaNeural" },
-};
+// One ElevenLabs voice per guide persona (picked from the project's "My
+// Voices" library). Medusa reads "Raven Ashcroft — Mysterious and strong";
+// Septimius Severus (and any other/future persona) reads the custom
+// "سيبتيموس" voice.
+const VOICE_MEDUSA = "Df0A8fHl2LOO7kDNIlpg";
+const VOICE_SEVERUS = "6GmXxeAib9RG50iEr6xo";
 
-function pickVoice(lang: string, persona: string): string {
-  const v = VOICES[lang] ?? VOICES.en;
-  return persona.toLowerCase().includes("medusa") ? v.female : v.male;
+function pickVoice(persona: string): string {
+  return persona.toLowerCase().includes("medusa") ? VOICE_MEDUSA : VOICE_SEVERUS;
 }
 
 // Strip the same markdown/emoji/link noise the old browser-TTS path
@@ -62,7 +57,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  let body: { text?: unknown; lang?: unknown; persona?: unknown };
+  const key = Deno.env.get("ELEVENLABS_API_KEY");
+  if (!key) return json({ error: "not_configured" }, 503);
+
+  let body: { text?: unknown; persona?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -71,14 +69,29 @@ Deno.serve(async (req) => {
   if (typeof body.text !== "string") return json({ error: "bad_request" }, 400);
   const text = clean(body.text).slice(0, MAX_CHARS);
   if (!text) return json({ error: "bad_request" }, 400);
-  const lang = typeof body.lang === "string" ? body.lang.slice(0, 2).toLowerCase() : "ar";
   const persona = typeof body.persona === "string" ? body.persona : "";
-  const voice = pickVoice(lang, persona);
+  const voice = pickVoice(persona);
 
   try {
-    const tts = new EdgeTTS(text, voice);
-    const result = await tts.synthesize();
-    const buf = new Uint8Array(await result.audio.arrayBuffer());
+    const r = await fetch(`${ELEVEN_URL}/${voice}`, {
+      method: "POST",
+      headers: {
+        "xi-api-key": key,
+        "Content-Type": "application/json",
+        Accept: "audio/mpeg",
+      },
+      body: JSON.stringify({
+        text,
+        model_id: "eleven_multilingual_v2",
+        voice_settings: { stability: 0.5, similarity_boost: 0.75 },
+      }),
+    });
+    if (!r.ok) {
+      const t = await r.text();
+      console.error("tts: elevenlabs", r.status, t.slice(0, 300));
+      return json({ error: "upstream_error" }, 502);
+    }
+    const buf = new Uint8Array(await r.arrayBuffer());
     let bin = "";
     const CHUNK = 0x8000;
     for (let i = 0; i < buf.length; i += CHUNK) {
