@@ -5433,7 +5433,13 @@ class _Msg {
 
   /// Persona greetings are shown but never sent to the model as history.
   final bool greeting;
-  const _Msg(this.user, this.text, {this.local = false, this.guide, this.greeting = false});
+
+  /// Why the AI guide could not answer (shown in Arabic/English under the
+  /// local fallback reply), and the question to resend on "Retry".
+  final String? error;
+  final String? question;
+  const _Msg(this.user, this.text,
+      {this.local = false, this.guide, this.greeting = false, this.error, this.question});
 }
 
 class ChatSheet extends StatefulWidget {
@@ -5453,6 +5459,12 @@ class _ChatSheetState extends State<ChatSheet> {
 
   /// Selected historical guide; null shows the persona selection screen.
   GuideId? guide;
+  bool voiceOn = true;
+  bool speaking = false;
+
+  /// Index in [msgs] of the message being read aloud (for its stop button).
+  int? _speakingIdx;
+  Timer? _speakPoll;
   String? _pendingInitial;
 
   AppState get s => widget.state;
@@ -5462,28 +5474,80 @@ class _ChatSheetState extends State<ChatSheet> {
   void initState() {
     super.initState();
     _pendingInitial = widget.initial ?? s.takeGuideQuestion();
+    ttsPreload(); // picker is showing: load the browser's voices now
   }
 
   @override
   void dispose() {
+    _speakPoll?.cancel();
+    ttsStop();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
+  /// Called synchronously from the persona card / switcher tap, so the
+  /// greeting starts speaking inside the user gesture.
   void _pick(GuideId id) {
     if (guide == id) return;
+    _stopSpeaking();
     final g = kGuides[id]!;
     final greeting = g.greeting(s);
     setState(() {
       guide = id;
       msgs.add(_Msg(false, greeting, guide: id, greeting: true));
     });
+    if (voiceOn) _speak(greeting, id, idx: msgs.length - 1, quiet: true);
     _toEnd();
     final q = _pendingInitial;
     _pendingInitial = null;
     if (q != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _send(q));
+    }
+  }
+
+  // ── Voice narration (التعليق الصوتي) ──
+  /// [quiet]: automatic narration stays silent when unsupported; a tap on
+  /// the listen button explains why nothing plays.
+  void _speak(String text, GuideId id, {int? idx, bool quiet = false}) {
+    if (!ttsSpeak(text, lang: s.lang, persona: id.name)) {
+      if (!quiet && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(s.t('النطق الصوتي غير متاح في هذا المتصفح.',
+                'Voice narration is not available in this browser.'))));
+      }
+      return;
+    }
+    setState(() {
+      speaking = true;
+      _speakingIdx = idx;
+    });
+    _speakPoll?.cancel();
+    var grace = 4; // the speech engine may need a moment to start.
+    _speakPoll = Timer.periodic(const Duration(milliseconds: 300), (t) {
+      if (ttsIsSpeaking()) {
+        grace = 0;
+        return;
+      }
+      if (grace-- > 0) return;
+      t.cancel();
+      if (mounted) {
+        setState(() {
+          speaking = false;
+          _speakingIdx = null;
+        });
+      }
+    });
+  }
+
+  void _stopSpeaking() {
+    _speakPoll?.cancel();
+    ttsStop();
+    if (speaking && mounted) {
+      setState(() {
+        speaking = false;
+        _speakingIdx = null;
+      });
     }
   }
 
@@ -5502,6 +5566,7 @@ class _ChatSheetState extends State<ChatSheet> {
     final q = text.trim();
     if (q.isEmpty || sending || guide == null) return;
     _input.clear();
+    _stopSpeaking();
     final asked = guide!;
     setState(() {
       msgs.add(_Msg(true, q));
@@ -5515,6 +5580,9 @@ class _ChatSheetState extends State<ChatSheet> {
       sending = false;
     });
     _toEnd();
+    if (voiceOn && reply.error == null) {
+      _speak(reply.text, asked, idx: msgs.length - 1, quiet: true);
+    }
   }
 
   Future<_Msg> _ask(String q, GuideId id) async {
@@ -5544,24 +5612,44 @@ class _ChatSheetState extends State<ChatSheet> {
       {'role': 'system', 'content': system},
       ...history,
     ];
-    if (kBackendConfigured) {
+    String error;
+    if (!kBackendConfigured) {
+      error = s.t('المرشد الذكي غير مفعّل في هذه النسخة، لذلك يظهر رد محلي.',
+          'The AI guide is not enabled in this build, so a local reply is shown.');
+    } else if (!deviceOnline()) {
+      error = s.t('لا يوجد اتصال بالإنترنت. تحقّق من الشبكة ثم أعد المحاولة.',
+          'No internet connection. Check your network and try again.');
+    } else {
       try {
         final r = await http
             .post(Uri.parse(_fnUrl('chat')),
                 headers: _fnHeaders, body: jsonEncode({'messages': body}))
-            .timeout(const Duration(seconds: 60));
+            .timeout(const Duration(seconds: 55));
         if (r.statusCode == 200) {
           final c = jsonDecode(utf8.decode(r.bodyBytes))['content'];
           if (c is String && c.trim().isNotEmpty) {
             return _Msg(false, c.trim(), guide: id);
           }
         }
-        debugPrint('[ERTH] chat function -> ${r.statusCode}');
+        debugPrint('[ERTH] chat function -> ${r.statusCode} ${r.body}');
+        error = switch (r.statusCode) {
+          503 => s.t('خدمة المرشد الذكي غير مهيّأة على الخادم حاليًا.',
+              'The AI guide service is not configured on the server.'),
+          429 || 502 => s.t('نماذج الذكاء الاصطناعي مشغولة الآن. انتظر قليلًا ثم أعد المحاولة.',
+              'The AI models are busy right now. Wait a moment and try again.'),
+          _ => s.t('تعذّر الحصول على رد من المرشد الذكي (رمز ${r.statusCode}).',
+              'The AI guide did not answer (code ${r.statusCode}).'),
+        };
+      } on TimeoutException {
+        error = s.t('استغرق المرشد الذكي وقتًا أطول من المعتاد. أعد المحاولة.',
+            'The AI guide took too long to answer. Please try again.');
       } catch (e) {
         debugPrint('[ERTH] chat function failed: $e');
+        error = s.t('تعذّر الاتصال بخادم المرشد الذكي. تحقّق من الاتصال ثم أعد المحاولة.',
+            'Could not reach the AI guide server. Check your connection and try again.');
       }
     }
-    return _Msg(false, _localAnswer(q), local: true, guide: id);
+    return _Msg(false, _localAnswer(q), local: true, guide: id, error: error, question: q);
   }
 
   String _localAnswer(String q) {
@@ -5617,17 +5705,55 @@ class _ChatSheetState extends State<ChatSheet> {
     }
     final p = Pal.of(context);
     final g = profile;
-    final active = sending;
+    final active = sending || speaking;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Column(children: [
-        // Header: 1-tap persona switcher.
+        // Header: 1-tap persona switcher + voice narration toggle.
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 4, 10, 0),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: _PersonaSwitch(state: s, value: guide!, onChanged: _pick),
-          ),
+          child: Row(children: [
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: _PersonaSwitch(state: s, value: guide!, onChanged: _pick),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Tooltip(
+              message: s.t('نطق صوتي', 'Voice'),
+              child: Semantics(
+                button: true,
+                toggled: voiceOn,
+                label: s.t('نطق صوتي', 'Voice'),
+                child: TapScale(
+                  onTap: () {
+                    setState(() => voiceOn = !voiceOn);
+                    if (!voiceOn) _stopSpeaking();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(30),
+                      color: voiceOn ? kGold.withValues(alpha: 0.18) : Colors.transparent,
+                      border: Border.all(
+                          color: voiceOn ? kGoldLight : kGold.withValues(alpha: 0.4)),
+                    ),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(voiceOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                          size: 18, color: voiceOn ? inkGold : inkMuted),
+                      const SizedBox(width: 6),
+                      Text(s.t('نطق صوتي', 'Voice'),
+                          style: appFont(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: voiceOn ? inkGold : inkMuted)),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ]),
         ),
         // Animated talking bust stage.
         Container(
@@ -5671,11 +5797,26 @@ class _ChatSheetState extends State<ChatSheet> {
                           key: const ValueKey('on'),
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.more_horiz, size: 16, color: inkGold),
+                            Icon(speaking ? Icons.graphic_eq : Icons.more_horiz,
+                                size: 16, color: inkGold),
                             const SizedBox(width: 6),
-                            Text(g.thinking(s),
+                            Text(speaking ? g.speaking(s) : g.thinking(s),
                                 style: captionStyle(12.5).copyWith(
                                     color: inkGold, fontWeight: FontWeight.w700)),
+                            if (speaking) ...[
+                              const SizedBox(width: 4),
+                              InkWell(
+                                onTap: _stopSpeaking,
+                                borderRadius: BorderRadius.circular(20),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(4),
+                                  child: Icon(Icons.stop_circle_outlined,
+                                      size: 20,
+                                      color: inkGold,
+                                      semanticLabel: s.t('إيقاف', 'Stop')),
+                                ),
+                              ),
+                            ],
                           ])
                       : Text(
                           s.t('محاكاة بالذكاء الاصطناعي مستوحاة من التاريخ — تحقّق من المعلومات المهمة.',
@@ -5738,11 +5879,47 @@ class _ChatSheetState extends State<ChatSheet> {
                         style: TextStyle(
                             height: 1.7, color: m.user ? Colors.white : p.text)),
                     if (!m.user) ...[
-                      if (m.local)
+                      if (m.local && m.error == null)
                         Padding(
                           padding: const EdgeInsets.only(top: 6),
                           child: Text(s.t('رد محلي (غير متصل)', 'Local reply (offline)'),
                               style: TextStyle(fontSize: 11, color: p.text2)),
+                        ),
+                      if (m.error != null)
+                        Container(
+                          margin: const EdgeInsets.only(top: 8),
+                          padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: Colors.red.withValues(alpha: 0.08),
+                            border: Border.all(color: Colors.red.withValues(alpha: 0.35)),
+                          ),
+                          child: Row(children: [
+                            Icon(Icons.error_outline, size: 18, color: Colors.red.shade300),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(m.error!,
+                                  style: TextStyle(fontSize: 12.5, height: 1.5, color: p.text)),
+                            ),
+                            if (m.question != null && kBackendConfigured)
+                              TextButton(
+                                onPressed: sending ? null : () => _send(m.question!),
+                                child: Text(s.t('إعادة المحاولة', 'Retry')),
+                              ),
+                          ]),
+                        ),
+                      Padding(
+                          padding: const EdgeInsets.only(top: 8, bottom: 8),
+                          child: _ListenButton(
+                            playing: speaking && _speakingIdx == i,
+                            label: speaking && _speakingIdx == i
+                                ? s.t('⏹ إيقاف الصوت', '⏹ Stop audio')
+                                : s.t('🔊 استمع للرد', '🔊 Listen'),
+                            // Speaks synchronously inside this tap.
+                            onTap: () => speaking && _speakingIdx == i
+                                ? _stopSpeaking()
+                                : _speak(m.text, mg ?? guide!, idx: i),
+                          ),
                         ),
                     ],
                   ]),
@@ -5785,6 +5962,45 @@ class _ChatSheetState extends State<ChatSheet> {
           ]),
         ),
       ]),
+    );
+  }
+}
+
+/// Large, clear per-message play / stop button (voice narration).
+class _ListenButton extends StatelessWidget {
+  final bool playing;
+  final String label;
+  final VoidCallback onTap;
+  const _ListenButton({required this.playing, required this.label, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(30),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              gradient: playing ? kRedGradient : null,
+              color: playing ? null : kGold.withValues(alpha: 0.14),
+              border: Border.all(color: playing ? kGoldLight : kGold.withValues(alpha: 0.6)),
+            ),
+            child: Text(label,
+                style: appFont(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                    color: playing ? kBeige : inkGold)),
+          ),
+        ),
+      ),
     );
   }
 }

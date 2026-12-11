@@ -39,6 +39,10 @@ class GuideProfile {
       : s.t('مرحباً بك في عالم الجمال والتاريخ. أنا ميدوسا، حارسة الفنون وأسرار لبدة وقورينا. دعنا نستكشف معاً روائع الفسيفساء والآثار الخالدة.',
           'Welcome, seeker of beauty. I am Medusa, guardian of the Severan Forum of Leptis Magna. Ask me about mosaics, sculpture, Cyrenaic philosophy and the secrets of the oases.');
 
+  String speaking(AppState s) => id == GuideId.severus
+      ? s.t('يتحدث الآن…', 'Speaking…')
+      : s.t('تتحدث الآن…', 'Speaking…');
+
   String thinking(AppState s) =>
       id == GuideId.severus ? s.t('يفكر…', 'Thinking…') : s.t('تفكر…', 'Thinking…');
 
@@ -101,6 +105,12 @@ const _guideRows = <String, List<String>>{
   'Who were the Cyrenaic philosophers?': ['Chi erano i filosofi cirenaici?', 'Qui étaient les philosophes cyrénaïques ?', 'Kirene filozofları kimlerdi?', '昔兰尼学派的哲学家是谁？', 'Кто такие киренские философы?', 'キュレネ派の哲学者とは誰？'],
   'What secrets does Ghadames hold?': ['Quali segreti custodisce Ghadames?', 'Quels secrets recèle Ghadamès ?', 'Gadames hangi sırları saklıyor?', '古达米斯藏着哪些秘密？', 'Какие тайны хранит Гадамес?', 'ガダメスにはどんな秘密があるの？'],
   'Stop': ['Ferma', 'Arrêter', 'Durdur', '停止', 'Стоп', '停止'],
+  'Voice': ['Voce', 'Voix', 'Ses', '语音', 'Голос', '音声'],
+  '⏹ Stop audio': ['⏹ Ferma audio', '⏹ Arrêter l’audio', '⏹ Sesi durdur', '⏹ 停止语音', '⏹ Остановить звук', '⏹ 音声を停止'],
+  '🔊 Listen': ['🔊 Ascolta la risposta', '🔊 Écouter la réponse', '🔊 Yanıtı dinle', '🔊 收听回复', '🔊 Прослушать ответ', '🔊 返答を聞く'],
+  'Speaking…': ['Sta parlando…', 'Parle…', 'Konuşuyor…', '正在讲述…', 'Говорит…', '話しています…'],
+  'Retry': ['Riprova', 'Réessayer', 'Tekrar dene', '重试', 'Повторить', '再試行'],
+  'Voice narration is not available in this browser.': ['La narrazione vocale non è disponibile in questo browser.', 'La narration vocale n’est pas disponible dans ce navigateur.', 'Sesli anlatım bu tarayıcıda kullanılamıyor.', '此浏览器不支持语音朗读。', 'Озвучивание недоступно в этом браузере.', 'このブラウザでは音声読み上げを利用できません。'],
   'Guide': ['Guida', 'Guide', 'Rehber', '向导', 'Гид', 'ガイド'],
   'Thinking…': ['Sta pensando…', 'Réfléchit…', 'Düşünüyor…', '正在思考…', 'Думает…', '考えています…'],
   'Change guide': ['Cambia guida', 'Changer de guide', 'Rehberi değiştir', '更换向导', 'Сменить гида', 'ガイドを変更'],

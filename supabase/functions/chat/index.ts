@@ -7,13 +7,20 @@
 // Optional CHAT_MODELS: comma-separated OpenRouter models, tried in order.
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-// Free models only (the account has no credits). openrouter/free routes to
-// whichever free model is available; the rest are explicit fallbacks.
+// Free models only (the account has no credits). Measured 2026-12-11 with
+// reasoning disabled: nemotron-3-ultra and openrouter/free answer Arabic in
+// ~3 s; the Gemma free pool is often rate-limited (429).
 const DEFAULT_MODELS = [
-  "openrouter/free",
-  "google/gemma-4-31b-it:free",
   "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "openrouter/free",
+  "meta/muse-ember-1.1:free",
+  "google/gemma-4-31b-it:free",
 ];
+// Start the next model if the current one has not answered by then; the
+// first usable answer wins and the rest are aborted.
+const HEDGE_MS = 7_000;
+const MODEL_TIMEOUT_MS = 30_000;
+const TOTAL_BUDGET_MS = 45_000; // under the app's 60 s wait
 const MAX_MESSAGES = 12;
 const MAX_CHARS = 6000;
 const ROLES = new Set(["system", "user", "assistant"]);
@@ -58,38 +65,88 @@ Deno.serve(async (req) => {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  const started = Date.now();
-  for (const model of models.length ? models : DEFAULT_MODELS) {
-    if (Date.now() - started > 40_000) break; // stay under the ~60 s cut-off
-    try {
-      const r = await fetch(OPENROUTER_URL, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json",
-          "X-Title": "ERT Libyan Heritage",
-        },
-        body: JSON.stringify({
-          model,
-          messages,
-          temperature: 0.2, // grounded answers: stay close to the reference
-          max_tokens: 1500,
-          reasoning: { exclude: true },
-        }),
-        signal: AbortSignal.timeout(18_000), // 3 models fit the app's 60 s wait
-      });
-      if (!r.ok) {
-        console.error("chat:", model, r.status);
-        continue;
-      }
-      const data = await r.json();
-      const content = data?.choices?.[0]?.message?.content;
-      if (typeof content === "string" && content.trim()) {
-        return json({ content: content.trim() });
-      }
-    } catch (e) {
-      console.error("chat:", model, e);
-    }
-  }
+  const list = models.length ? models : DEFAULT_MODELS;
+  const content = await race(list, messages, key);
+  if (content) return json({ content });
   return json({ error: "upstream_error" }, 502);
 });
+
+type Msg = { role: string; content: string };
+
+// One model call. Reasoning is switched off: with it on, free reasoning
+// models spent the whole token budget thinking and returned content: null,
+// or ran past the timeout. Models that refuse to disable it get a retry
+// with reasoning hidden instead.
+async function ask(model: string, messages: Msg[], key: string, signal: AbortSignal): Promise<string> {
+  const modes: { enabled?: boolean; exclude?: boolean }[] = [{ enabled: false }, { exclude: true }];
+  for (const reasoning of modes) {
+    const r = await fetch(OPENROUTER_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        "X-Title": "ERT Libyan Heritage",
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: 0.2, // grounded answers: stay close to the reference
+        max_tokens: reasoning.exclude ? 4000 : 1500,
+        reasoning,
+      }),
+      signal,
+    });
+    if (r.status === 400 && reasoning.enabled === false) {
+      const t = await r.text();
+      if (/reasoning/i.test(t)) continue; // mandatory reasoning: retry
+      throw new Error(`${model} 400 ${t.slice(0, 200)}`);
+    }
+    if (!r.ok) throw new Error(`${model} ${r.status}`);
+    const data = await r.json();
+    const content = data?.choices?.[0]?.message?.content;
+    if (typeof content === "string" && content.trim()) return content.trim();
+    throw new Error(`${model} empty (${data?.choices?.[0]?.finish_reason})`);
+  }
+  throw new Error(`${model} no usable mode`);
+}
+
+// Staggered race: model i starts when model i-1 fails or after HEDGE_MS.
+function race(models: string[], messages: Msg[], key: string): Promise<string | null> {
+  return new Promise((resolve) => {
+    const ctrls: AbortController[] = [];
+    let next = 0, running = 0, done = false;
+    let hedge: number | undefined;
+    const finish = (v: string | null) => {
+      if (done) return;
+      done = true;
+      clearTimeout(hedge);
+      clearTimeout(budget);
+      ctrls.forEach((c) => c.abort());
+      resolve(v);
+    };
+    const budget = setTimeout(() => finish(null), TOTAL_BUDGET_MS);
+    const launch = () => {
+      if (done) return;
+      clearTimeout(hedge);
+      if (next >= models.length) {
+        if (running === 0) finish(null);
+        return;
+      }
+      const model = models[next++];
+      const c = new AbortController();
+      ctrls.push(c);
+      const t = setTimeout(() => c.abort(), MODEL_TIMEOUT_MS);
+      running++;
+      ask(model, messages, key, c.signal)
+        .then(finish)
+        .catch((e) => {
+          if (!done) console.error("chat:", String(e));
+          running--;
+          launch(); // failed: start the next one now
+        })
+        .finally(() => clearTimeout(t));
+      hedge = setTimeout(launch, HEDGE_MS);
+    };
+    launch();
+  });
+}

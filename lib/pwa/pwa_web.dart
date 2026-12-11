@@ -10,6 +10,14 @@ external bool _isIOS();
 external bool get _onLine;
 @JS('erthInstall')
 external JSPromise<JSString> _install();
+@JS('erthSpeak')
+external bool _speak(String text, String lang, String persona);
+@JS('erthStopAudio')
+external void _stopAudio();
+@JS('erthPreloadVoices')
+external void _preloadVoices();
+@JS('erthIsSpeaking')
+external bool _isSpeaking();
 @JS('ertShare')
 external JSPromise<JSString> _share(String text);
 
@@ -50,4 +58,25 @@ Future<String> pwaShare(String text) async {
   } catch (_) {
     return 'unavailable';
   }
+}
+
+// ── Guide voice narration (window.erthSpeak → browser speechSynthesis) ──
+bool ttsIsSpeaking() => _safe(() => _isSpeaking());
+
+/// Returns true when the browser started speaking. Call from a tap handler
+/// so mobile browsers treat the speech as user-initiated.
+bool ttsSpeak(String text, {required String lang, required String persona}) =>
+    _safe(() => _speak(text, lang, persona));
+
+void ttsStop() {
+  try {
+    _stopAudio();
+  } catch (_) {}
+}
+
+/// Asks the browser to load its voice list before the first tap.
+void ttsPreload() {
+  try {
+    _preloadVoices();
+  } catch (_) {}
 }

@@ -168,6 +168,69 @@
       setTimeout(exit, 20000); // safety net for a stalled engine
     })();
   </script>
+  <script>
+    // ── Guide voice narration (التعليق الصوتي): browser speechSynthesis ──
+    // Free, on-device, no API key. erthSpeak returns false when the browser
+    // has no speech engine, so the app can say so in Arabic.
+    (function () {
+      var synth = window.speechSynthesis;
+      var speaking = false, token = 0, unlocked = false;
+      function clean(text) {
+        var s = String(text || "");
+        try { s = s.replace(/\p{Extended_Pictographic}|️|‍/gu, " "); } catch (e) {}
+        return s.replace(/```[\s\S]*?```/g, " ").replace(/https?:\/\/\S+/g, " ")
+          .replace(/^\s*(?:[-*+•▪●◦]|\d+[.)])\s+/gm, "").replace(/[*#_`~>|\[\]{}]+/g, " ")
+          .replace(/\s+/g, " ").trim();
+      }
+      function pickVoice(lang) {
+        var vs = synth.getVoices() || [];
+        var exact = vs.filter(function (v) { return (v.lang || "").toLowerCase().indexOf(lang) === 0; });
+        return exact[0] || null;
+      }
+      // iOS Safari: the first utterance must start inside a user gesture.
+      function unlock() {
+        if (unlocked || !synth) return;
+        unlocked = true;
+        try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } catch (e) {}
+      }
+      ["pointerdown", "touchend", "click"].forEach(function (ev) {
+        document.addEventListener(ev, unlock, true);
+      });
+      if (synth && synth.onvoiceschanged !== undefined) synth.onvoiceschanged = function () {};
+      window.erthStopAudio = function () {
+        token++;
+        speaking = false;
+        try { if (synth) synth.cancel(); } catch (e) {}
+      };
+      window.erthIsSpeaking = function () { return speaking; };
+      window.erthPreloadVoices = function () { try { if (synth) synth.getVoices(); } catch (e) {} };
+      window.erthSpeak = function (text, lang, persona) {
+        if (!synth || typeof SpeechSynthesisUtterance === "undefined") return false;
+        unlock();
+        window.erthStopAudio();
+        var tok = token;
+        var s = clean(text);
+        if (!s) return false;
+        lang = String(lang || "ar").slice(0, 2).toLowerCase();
+        // Chrome cuts utterances off after ~15 s: speak sentence by sentence.
+        var parts = s.match(/[^.!?؟。\n]+[.!?؟。]*/g) || [s];
+        var voice = pickVoice(lang);
+        var bcp = { ar: "ar-SA", en: "en-US", it: "it-IT", fr: "fr-FR", tr: "tr-TR", zh: "zh-CN", ru: "ru-RU", ja: "ja-JP" }[lang] || lang;
+        speaking = true;
+        parts.forEach(function (p, i) {
+          var u = new SpeechSynthesisUtterance(p.trim());
+          u.lang = voice ? voice.lang : bcp;
+          if (voice) u.voice = voice;
+          u.rate = 0.95;
+          u.pitch = persona === "medusa" ? 1.15 : 0.85;
+          if (i === parts.length - 1) u.onend = function () { if (tok === token) speaking = false; };
+          u.onerror = function () { if (tok === token) speaking = false; };
+          synth.speak(u);
+        });
+        return true;
+      };
+    })();
+  </script>
   <script src="flutter_bootstrap.js?v=__ERT_BUILD__" async></script>
 </body>
 </html>
