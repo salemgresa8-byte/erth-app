@@ -94,22 +94,21 @@
     #ert-splash .sub{margin-top:16px;font:500 14px/1.4 'Tajawal',sans-serif;color:#F7DFAC}
     #ert-splash .col{margin-top:18px;display:flex;align-items:center;height:28px}
     #ert-splash .cap{width:12px;height:28px;display:block}
-    #ert-splash .shaft{position:relative;width:180px;height:22px;perspective:420px}
-    #ert-splash .roll{position:absolute;inset:0;transform-style:preserve-3d;animation:ert-roll 2.8s linear infinite}
-    #ert-splash .roll i{position:absolute;left:0;right:0;top:50%;height:4.5px;margin-top:-2.25px;backface-visibility:hidden;background:#D4AF37;transform:rotateX(calc(var(--k)*22.5deg)) translateZ(11px)}
-    #ert-splash .roll i:nth-child(even){background:#2A1F14}
-    #ert-splash .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(9,5,4,.9) 0%,rgba(9,5,4,.2) 24%,rgba(247,223,172,.2) 40%,rgba(9,5,4,0) 56%,rgba(9,5,4,.45) 80%,rgba(9,5,4,.92) 100%)}
+    /* Simple 2D shimmer bar (no 3D transforms: those caused stutter/tearing
+       on some GPUs, especially when the splash is up for several seconds). */
+    #ert-splash .shaft{position:relative;width:180px;height:6px;border-radius:3px;overflow:hidden;background:#2A1F14}
+    #ert-splash .shaft .bar{position:absolute;top:0;bottom:0;left:-40%;width:40%;border-radius:3px;background:linear-gradient(90deg,rgba(212,175,55,0) 0%,#F7DFAC 50%,rgba(212,175,55,0) 100%);animation:ert-shimmer 1.6s ease-in-out infinite}
     #ert-splash .rise{opacity:0;transform:translateY(8px);animation:ert-rise .7s cubic-bezier(.22,1,.36,1) forwards}
     #ert-splash .word.rise{animation-delay:1s}
     #ert-splash .sub.rise{animation-delay:1.2s}
     #ert-splash .col.rise{animation-delay:1.3s}
     @keyframes ert-draw{to{stroke-dashoffset:0}}
-    @keyframes ert-roll{to{transform:rotateX(-360deg)}}
+    @keyframes ert-shimmer{0%{left:-40%}100%{left:100%}}
     @keyframes ert-rise{to{opacity:1;transform:none}}
     @media (prefers-reduced-motion:reduce){
       #ert-splash .arch path{animation:none;stroke-dashoffset:0}
       #ert-splash .rise{animation:none;opacity:1;transform:none}
-      #ert-splash .roll{animation-duration:9s}
+      #ert-splash .shaft .bar{animation:none;left:0;width:100%}
     }
   </style>
   <div id="ert-splash" role="progressbar" aria-label="ERT">
@@ -126,7 +125,7 @@
     <div class="col rise" aria-hidden="true">
       <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="ertCapG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A1F14"/><stop offset=".4" stop-color="#F7DFAC"/><stop offset=".62" stop-color="#D4AF37"/><stop offset="1" stop-color="#2A1F14"/></linearGradient></defs></svg>
       <svg class="cap" viewBox="0 0 12 28"><rect x="0" y="0" width="5" height="28" rx=".8" fill="url(#ertCapG)"/><rect x="5.6" y="2.5" width="2.2" height="23" rx="1.1" fill="url(#ertCapG)"/><rect x="8.2" y="3" width="3.8" height="22" rx="1.9" fill="url(#ertCapG)"/></svg>
-      <div class="shaft"><div class="roll"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i><i style="--k:8"></i><i style="--k:9"></i><i style="--k:10"></i><i style="--k:11"></i><i style="--k:12"></i><i style="--k:13"></i><i style="--k:14"></i><i style="--k:15"></i></div><div class="shade"></div></div>
+      <div class="shaft"><div class="bar"></div></div>
       <svg class="cap" viewBox="0 0 12 28" style="transform:scaleX(-1)"><rect x="0" y="0" width="5" height="28" rx=".8" fill="url(#ertCapG)"/><rect x="5.6" y="2.5" width="2.2" height="23" rx="1.1" fill="url(#ertCapG)"/><rect x="8.2" y="3" width="3.8" height="22" rx="1.9" fill="url(#ertCapG)"/></svg>
     </div>
   </div>
