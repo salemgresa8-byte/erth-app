@@ -7,6 +7,11 @@
 // Optional CHAT_MODELS: comma-separated OpenRouter models, tried in order.
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+// Groq (free tier, ~1 s answers) is tried first when GROQ_API_KEY is set;
+// the OpenRouter free models below are the fallback. Qwen keeps closest to
+// the reference text in Arabic; gpt-oss-120b is the second choice.
+const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_MODELS = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"];
 // Free models only (the account has no credits). Measured 2026-12-11 with
 // reasoning disabled: nemotron-3-ultra and openrouter/free answer Arabic in
 // ~3 s; the Gemma free pool is often rate-limited (429).
@@ -168,8 +173,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
 
-  const key = Deno.env.get("OPENROUTER_API_KEY");
-  if (!key) return json({ error: "not_configured" }, 503);
+  const key = Deno.env.get("OPENROUTER_API_KEY") ?? "";
+  const groqKey = Deno.env.get("GROQ_API_KEY") ?? "";
+  if (!key && !groqKey) return json({ error: "not_configured" }, 503);
 
   const refused = await guard(req, "chat", 30, 300);
   if (refused) return refused;
@@ -209,7 +215,9 @@ Deno.serve(async (req) => {
     const hit = await cachedAnswer(cacheKey);
     if (hit) return json({ content: hit, cached: true });
   }
-  const content = await race(list, messages, key);
+  const content =
+    (groqKey ? await viaGroq(messages, groqKey) : null) ??
+    (key ? await race(list, messages, key) : null);
   if (content) {
     if (cacheKey) await storeAnswer(cacheKey, content);
     return json({ content });
@@ -218,6 +226,39 @@ Deno.serve(async (req) => {
 });
 
 type Msg = { role: string; content: string };
+
+// One Groq call: reasoning off (Qwen) or minimal and hidden (gpt-oss), so
+// the whole budget goes to the answer.
+async function askGroq(model: string, messages: Msg[], key: string): Promise<string> {
+  const extra = model.startsWith("qwen/")
+    ? { reasoning_effort: "none" }
+    : model.startsWith("openai/gpt-oss")
+    ? { reasoning_effort: "low", include_reasoning: false }
+    : {};
+  const r = await fetch(GROQ_URL, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model, messages, temperature: 0.2, max_tokens: 900, ...extra }),
+    signal: AbortSignal.timeout(12_000),
+  });
+  if (!r.ok) throw new Error(`groq ${model} ${r.status} ${(await r.text()).slice(0, 150)}`);
+  const data = await r.json();
+  const raw = data?.choices?.[0]?.message?.content;
+  const content = typeof raw === "string" ? raw.replace(/<think>[\s\S]*?<\/think>/g, "").trim() : "";
+  if (content) return content;
+  throw new Error(`groq ${model} empty (${data?.choices?.[0]?.finish_reason})`);
+}
+
+async function viaGroq(messages: Msg[], key: string): Promise<string | null> {
+  for (const model of GROQ_MODELS) {
+    try {
+      return await askGroq(model, messages, key);
+    } catch (e) {
+      console.error("chat:", String(e));
+    }
+  }
+  return null;
+}
 
 // One model call. Reasoning is switched off: with it on, free reasoning
 // models spent the whole token budget thinking and returned content: null,
