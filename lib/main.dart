@@ -2725,7 +2725,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               const SizedBox(height: 14),
                               TextFormField(
                                 controller: _name,
-                                validator: req,
+                                validator: signup ? req : null,
                                 decoration: InputDecoration(
                                     labelText: s.t('اسم المستخدم', 'Username'),
                                     prefixIcon: const Icon(Icons.person_outline)),
