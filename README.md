@@ -1,17 +1,29 @@
-# erth_project
+# ERT | إرث — Libyan heritage platform
 
-A new Flutter project.
+Flutter web app (installable PWA) for Libya's archaeological sites and
+museum pieces, with two AI guides (Septimius Severus and Medusa), voice
+narration, an artifact-condition scanner and tools for conservators.
 
-## Getting Started
+Live: https://www.ert.ly
 
-This project is a starting point for a Flutter application.
+## Layout
 
-A few resources to get you started if this is your first Flutter project:
+- `lib/` — the app (`main.dart` plus `part` files: catalog, narratives,
+  photos, guides, grounding, admin, i18n…).
+- `web/` — `index.html` (splash, voice-narration JS), Cloudflare Pages
+  `_headers` / `_redirects`, guide portraits.
+- `supabase/functions/` — Edge Functions: `chat` (AI guide, OpenRouter
+  free models, answer cache), `tts` (ElevenLabs voices, audio cache,
+  monthly character cap), `diagnose` (photo condition report). All three
+  share an Origin allow-list and per-IP rate limits.
+- `supabase/migrations/` — database schema, RLS policies, rate-limit and
+  cache tables.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Build and deploy
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Pushing to `main` builds the web app in GitHub Actions and deploys it to
+  Cloudflare Pages (www.ert.ly) and Surge.
+- Edge Functions are deployed separately (Supabase dashboard or
+  `supabase functions deploy <name> --no-verify-jwt`); secret names are in
+  `supabase/functions/.env.example`.
+- Local run: `flutter run -d chrome --dart-define-from-file=.env.local`.
