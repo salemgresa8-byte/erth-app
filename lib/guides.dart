@@ -50,12 +50,12 @@ class GuideProfile {
       ? [
           s.t('حدثني عن قوسك في لبدة الكبرى', 'Tell me about your arch in Leptis Magna'),
           s.t('كيف بُني مسرح لبدة الكبرى؟', 'How was the Leptis Magna theatre built?'),
-          s.t('ما الحصون الرومانية التي حرست ليبيا؟', 'Which Roman forts guarded Libya?'),
+          s.t('من أنت يا سيفيروس؟', 'Who are you, Severus?'),
           if (s.isExpertRole) s.t('ما هو Paraloid B-72؟', 'What is Paraloid B-72?'),
         ]
       : [
           s.t('حدثيني عن فسيفساء زليتن', 'Tell me about the Zliten mosaics'),
-          s.t('من هم فلاسفة المدرسة القورينائية؟', 'Who were the Cyrenaic philosophers?'),
+          s.t('حدثيني عن رؤوسك في المنتدى السيفيري', 'Tell me about your heads in the Severan Forum'),
           s.t('ما أسرار غدامس؟', 'What secrets does Ghadames hold?'),
           if (s.isExpertRole) s.t('كيف أعالج تزهر الأملاح؟', 'How do I treat salt efflorescence?'),
         ];
@@ -91,9 +91,9 @@ const _guideRows = <String, List<String>>{
   'Welcome, seeker of beauty. I am Medusa, guardian of the Severan Forum of Leptis Magna. Ask me about mosaics, sculpture, Cyrenaic philosophy and the secrets of the oases.': ['Benvenuto, cercatore di bellezza. Sono Medusa, custode del Foro Severiano di Leptis Magna. Chiedimi dei mosaici, della scultura, della filosofia cirenaica e dei segreti delle oasi.', 'Bienvenue, chercheur de beauté. Je suis Méduse, gardienne du Forum sévérien de Leptis Magna. Interroge-moi sur les mosaïques, la sculpture, la philosophie cyrénaïque et les secrets des oasis.', 'Hoş geldin, güzellik arayıcısı. Ben Medusa, Leptis Magna\'daki Severus Forumu\'nun koruyucusuyum. Bana mozaikleri, heykelleri, Kirene felsefesini ve vahaların sırlarını sor.', '欢迎你，追寻美的人。我是美杜莎，大莱普提斯塞维鲁广场的守护者。问我关于马赛克、雕塑、昔兰尼学派哲学和绿洲的秘密吧。', 'Добро пожаловать, искатель красоты. Я Медуза, хранительница Северова форума Лептис-Магны. Спрашивай меня о мозаиках, скульптуре, киренской философии и тайнах оазисов.', 'ようこそ、美を求める人よ。私はメドゥーサ、レプティス・マグナのセウェルス広場の守護者。モザイク、彫刻、キュレネ派哲学、オアシスの秘密について聞いてください。'],
   'Tell me about your arch in Leptis Magna': ['Parlami del tuo arco a Leptis Magna', 'Parle-moi de ton arc à Leptis Magna', 'Bana Leptis Magna\'daki takından bahset', '讲讲你在大莱普提斯的凯旋门', 'Расскажи о своей арке в Лептис-Магне', 'レプティス・マグナのあなたの凱旋門について教えて'],
   'How was the Leptis Magna theatre built?': ['Come fu costruito il teatro di Leptis Magna?', 'Comment le théâtre de Leptis Magna a-t-il été construit ?', 'Leptis Magna tiyatrosu nasıl inşa edildi?', '大莱普提斯剧场是如何建造的？', 'Как был построен театр Лептис-Магны?', 'レプティス・マグナの劇場はどのように建てられたの？'],
-  'Which Roman forts guarded Libya?': ['Quali forti romani difendevano la Libia?', 'Quels forts romains gardaient la Libye ?', 'Libya\'yı hangi Roma kaleleri korudu?', '哪些罗马要塞守卫着利比亚？', 'Какие римские крепости охраняли Ливию?', 'どのローマの砦がリビアを守っていたの？'],
+  'Who are you, Severus?': ['Chi sei, Severo?', 'Qui es-tu, Sévère ?', 'Sen kimsin, Severus?', '你是谁，塞维鲁？', 'Кто ты, Север?', 'あなたは誰ですか、セウェルス？'],
   'Tell me about the Zliten mosaics': ['Parlami dei mosaici di Zliten', 'Parle-moi des mosaïques de Zliten', 'Bana Zliten mozaiklerinden bahset', '讲讲兹利坦马赛克', 'Расскажи о мозаиках Злитена', 'ズリテンのモザイクについて教えて'],
-  'Who were the Cyrenaic philosophers?': ['Chi erano i filosofi cirenaici?', 'Qui étaient les philosophes cyrénaïques ?', 'Kirene filozofları kimlerdi?', '昔兰尼学派的哲学家是谁？', 'Кто такие киренские философы?', 'キュレネ派の哲学者とは誰？'],
+  'Tell me about your heads in the Severan Forum': ['Parlami delle tue teste nel Foro Severiano', 'Parle-moi de tes têtes dans le Forum sévérien', 'Bana Severus Forumu\'ndaki başlarından bahset', '讲讲你在塞维鲁广场的头像', 'Расскажи о своих головах на Северовом форуме', 'セウェルス広場にあるあなたの頭像について教えて'],
   'What secrets does Ghadames hold?': ['Quali segreti custodisce Ghadames?', 'Quels secrets recèle Ghadamès ?', 'Gadames hangi sırları saklıyor?', '古达米斯藏着哪些秘密？', 'Какие тайны хранит Гадамес?', 'ガダメスにはどんな秘密があるの？'],
   'Stop': ['Ferma', 'Arrêter', 'Durdur', '停止', 'Стоп', '停止'],
   'Voice': ['Voce', 'Voix', 'Ses', '语音', 'Голос', '音声'],
