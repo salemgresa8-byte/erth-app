@@ -19,10 +19,11 @@ const DEFAULT_MODELS = [
 // Start the next model if the current one has not answered by then; the
 // first usable answer wins and the rest are aborted.
 const HEDGE_MS = 5_000;
-// First questions (system + one user message) are answered from a cache
-// for a week: the quick-question chips and repeated demo questions come
-// back instantly instead of waiting on a free model again.
+// Answers are cached for a week: the quick-question chips and repeated
+// demo questions come back instantly instead of using a free-model request.
 const CACHE_TTL_MS = 7 * 24 * 3600 * 1000;
+const REFERS_BACK =
+  /\b(more|that|this|it|them|those|again)\b|ذلك|ذلكم|هذا|هذه|تلك|هؤلاء|أكثر|اكثر|المزيد|عنه|عنها|عنهم/i;
 const MODEL_TIMEOUT_MS = 30_000;
 const TOTAL_BUDGET_MS = 45_000; // under the app's 60 s wait
 const MAX_MESSAGES = 12;
@@ -194,9 +195,15 @@ Deno.serve(async (req) => {
     .map((s) => s.trim())
     .filter(Boolean);
   const list = models.length ? models : DEFAULT_MODELS;
-  const firstQuestion = messages.filter((m) => m.role !== "system").length === 1;
-  const cacheKey = firstQuestion
-    ? (await sha256Hex(JSON.stringify([list, messages]))).slice(0, 40)
+  // Cache by (system prompt + latest question): the system prompt already
+  // holds the reference text for that question, so the answer does not
+  // depend on earlier turns, except for follow-ups that point back at them
+  // ("tell me more", "what about that?"), which are never cached.
+  const last = messages[messages.length - 1];
+  const system = messages.find((m) => m.role === "system")?.content ?? "";
+  const cacheable = last.role === "user" && !REFERS_BACK.test(last.content);
+  const cacheKey = cacheable
+    ? (await sha256Hex(JSON.stringify([list, system, last.content.trim()]))).slice(0, 40)
     : "";
   if (cacheKey) {
     const hit = await cachedAnswer(cacheKey);
