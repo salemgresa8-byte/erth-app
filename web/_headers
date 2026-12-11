@@ -12,6 +12,19 @@
 
 /assets/guides/*
   Cache-Control: public, max-age=604800
+# Flutter tree-shakes the icon font per build under the same file name, so
+# a cached copy from an older build drops icons added since (seen live: the
+# new translate icon rendered blank). Revalidate it and the manifests.
+/assets/fonts/MaterialIcons-Regular.otf
+  Cache-Control: no-cache
+/assets/FontManifest.json
+  Cache-Control: no-cache
+/assets/AssetManifest.json
+  Cache-Control: no-cache
+/assets/AssetManifest.bin
+  Cache-Control: no-cache
+/assets/AssetManifest.bin.json
+  Cache-Control: no-cache
 /
   Cache-Control: no-cache
 /index.html
