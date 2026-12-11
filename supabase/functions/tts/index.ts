@@ -31,11 +31,14 @@ const MAX_CHARS = 2000;
 const ELEVEN_URL = "https://api.elevenlabs.io/v1/text-to-speech";
 
 // One ElevenLabs voice per guide persona (picked from the project's "My
-// Voices" library). Medusa reads "Raven Ashcroft — Mysterious and strong";
-// Septimius Severus (and any other/future persona) reads the custom
-// "سيبتيموس" voice.
+// Voices" library). Medusa reads "Raven Ashcroft — Mysterious and strong".
+// Septimius Severus (and any other/future persona) reads "Brad — Confident,
+// Calm and Commanding": the user's own cloned "سيبتيموس" voice would have
+// been the first choice, but ElevenLabs blocks instant-cloned voices on the
+// Text-to-Speech API for this account's current plan (confirmed live: 401
+// subscription_required) — usable in their web UI, not via the API.
 const VOICE_MEDUSA = "Df0A8fHl2LOO7kDNIlpg";
-const VOICE_SEVERUS = "6GmXxeAib9RG50iEr6xo";
+const VOICE_SEVERUS = "d7KZ4gJXiEWKJV0PMsGG";
 
 function pickVoice(persona: string): string {
   return persona.toLowerCase().includes("medusa") ? VOICE_MEDUSA : VOICE_SEVERUS;
